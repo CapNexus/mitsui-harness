@@ -6,7 +6,7 @@ tier: build
 executor: agent
 owner: Venkat
 repo: project-mep-AWS-Infrastructure
-status: ready
+status: done
 sow: D2
 due: 2026-11-30
 blocked_by: []
@@ -191,3 +191,4 @@ of a successful hosted Actions run.
 - 2026-11-30: created for Infrastructure CI preparation; live deployment remains in F02-S09.
 - 2026-11-30: pinned official actions, allowed the test parser and recorded the pre-build story approval requirement; approval is pending.
 - 2026-11-30: recorded Venkat's report of Soma's verbal CI/CD go-ahead and consolidated the analysis decisions; hosted execution remains unverified.
+- 2026-11-30: done (approved in Studio)
