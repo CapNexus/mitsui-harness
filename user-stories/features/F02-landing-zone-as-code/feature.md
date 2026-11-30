@@ -44,6 +44,7 @@ Source: `WDA-POC-Feature-List.md`, F2. Drift and compliance exports run again on
 | [F02-S11](stories/F02-S11-control-tower-evidence-exports.md) | Export Control Tower drift and compliance evidence | integrate | mixed | DEP-02 | blocked |
 | [F02-S12](stories/F02-S12-code-repo-skeleton-and-baseline-lookup.md) | Create the project CDK app, pipeline and baseline lookup in the Code repository | build | agent | none | ready |
 | [F02-S13](stories/F02-S13-publish-baseline-contract.md) | Publish the baseline contract for the Code repository | build | agent | none | ready |
+| [F02-S14](stories/F02-S14-infrastructure-github-actions-ci.md) | Add GitHub Actions validation for the Infrastructure repository | build | agent | none | done |
 
 Order: S02 first (S03, S04 and S05 build on it). S12 creates the Code repository's own CDK app after S02 and is the first story in `project-mep-AWS-Code` (scaffold unlock). S13 publishes the baseline contract once S03 and the F3 network stacks exist. S01, then S06, then S07. S08 and S09 need S07. S10 follows S06 and S07. S11 runs on Dec 17 and Dec 23.
 
