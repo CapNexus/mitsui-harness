@@ -21,7 +21,7 @@ As Venkat (DevOps), I want written evidence that the Control Tower landing zone 
 
 ## Context
 
-Mitsui launched Control Tower in the management account `463768556578` (RAID I-11, decided 2026-11-22). CapNexus does not launch it and has no management-account access. This story is verify-only. Region-deny must allow us-east-1, us-east-2 and us-west-2 (risk 5). `aws organizations list-accounts` from `166390307071` shows five accounts: Management, Identity Delegated Admin, Log Archive, Audit and Blank Canvas (`108953016877`, the POC account).
+Mitsui launched Control Tower in the management account `463768556578` (RAID I-11, decided 2026-11-22). CapNexus does not launch it and has no management-account access. This story is verify-only. Region-deny must allow us-east-1, us-east-2 and us-west-2 (risk 5). `aws organizations list-accounts` from `166390307071` shows five accounts: Management, Identity Delegated Admin, Log Archive, Audit and Blank Canvas (`108953016877`, an old account that is not used). The POC account is `166390307071`, reached through `CapNexusDeploymentRole` (RAID D-15).
 
 Out of scope: launching or changing the landing zone, and the POC account itself (F02-S07).
 
@@ -50,3 +50,4 @@ Landing zone export and the checker output, in `evidence/F02/landing-zone/`.
 
 - 2026-11-19: created
 - 2026-11-22: rewritten as verify-only after RAID I-11. Repo changed from `project-mep-AWS-Infrastructure` to `planning`. The manifest and `validate-landing-zone-manifest.sh` are dropped, `check-region-deny.sh` is replaced by a gate.
+- 2026-11-30: POC account is `166390307071` (RAID D-15). Blank Canvas `108953016877` is not used.

@@ -21,7 +21,7 @@ As Mike (project manager), I want written proof of what CapNexus access exists i
 
 ## Context
 
-Task list Fri Nov 20 and DEP-02 step 5. CapNexus was never given an AdministratorAccess role in the management account `463768556578` (RAID I-11, decided 2026-11-22). It uses `CapNexusDeploymentRole` in `166390307071`, which can be assumed without an external ID or MFA (RAID I-10, accepted by Soma 2026-11-22). Before any role is deleted, confirm CapNexus engineers can reach the accounts through Identity Center, or the team loses access.
+Task list Fri Nov 20 and DEP-02 step 5. CapNexus was never given an AdministratorAccess role in the management account `463768556578` (RAID I-11, decided 2026-11-22). It uses `CapNexusDeploymentRole` in `166390307071`, the POC account (RAID D-15), which can be assumed without an external ID or MFA (RAID I-10, accepted by Soma 2026-11-22). Before any role is deleted, confirm CapNexus engineers can reach the accounts through Identity Center, or the team loses access.
 
 ## Acceptance criteria
 
@@ -46,3 +46,4 @@ Task list Fri Nov 20 and DEP-02 step 5. CapNexus was never given an Administrato
 
 - 2026-11-19: created
 - 2026-11-22: rescoped after RAID I-10 and I-11. No management-account temporary role was issued. Title and AC1 changed, AC2 made conditional.
+- 2026-11-30: POC account is `166390307071` (RAID D-15). Blank Canvas `108953016877` is not used.
