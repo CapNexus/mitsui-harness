@@ -15,9 +15,27 @@ Checked 2026-11-22 against AWS documentation (no AWS account call). Home Region 
 
 Eight services: the task list names seven items ("S3 Tables with Lake Formation" is one). It is split into rows 5 and 6 to match the story's eight.
 
+## Account check, 2026-11-30
+
+Read-only list calls run by Soma Muniyappa in CloudShell, account `166390307071`, role `CapNexusDeploymentRole`, Region us-east-1. This is the POC account (RAID D-15, superseding the Blank Canvas `108953016877` choice in D-14).
+
+| # | Service | Call | Result |
+|---|---|---|---|
+| 1 | AgentCore Gateway | `bedrock-agentcore-control list-gateways` | AccessDenied, explicit deny in SCP `p-qsjzj34m` |
+| 2 | AgentCore Identity | `bedrock-agentcore-control list-oauth2-credential-providers` | AccessDenied, explicit deny in SCP `p-qsjzj34m` |
+| 3 | AgentCore Runtime | `bedrock-agentcore-control list-agent-runtimes` | AccessDenied, explicit deny in SCP `p-qsjzj34m` |
+| 4 | AgentCore Policy | `bedrock-agentcore-control list-policy-engines` | AccessDenied, explicit deny in SCP `p-qsjzj34m` |
+| 5 | S3 Tables | `s3tables list-table-buckets` | AccessDenied, explicit deny in SCP `p-qsjzj34m` |
+| 6 | Lake Formation | `lakeformation get-data-lake-settings` | AccessDenied, explicit deny in SCP `p-qsjzj34m` |
+
+The console Gateways page shows an empty list with no error banner, but its call is denied too. CloudTrail event `ListGateways` at 2026-11-30T17:56:57Z (browser user agent, request ID `b038fd47-4201-4d49-bd5a-44b46c365107`) has `errorCode` `AccessDenied`, and the browser's network response carries the same SCP message.
+
+SCP `p-qsjzj34m` (`AdvancedModeRegionRestrictionSecurityControlPolicy`, management account `463768556578`), statement `UsEast1Partitional`, denies in us-east-1 every action not on its allow list, except for Control Tower roles. `bedrock-agentcore`, `s3tables`, `lakeformation`, `glue`, `athena`, `dms`, `lambda`, `secretsmanager`, `ssm`, `events` and most `s3` and `ec2` actions are not on it. Bedrock model invocation is allowed. The services exist in us-east-1 (rows 1 to 6 above stay `available`), but the policy blocks them for CapNexus. RAID R-04.
+
 ## Gaps for the RAID log
 
 - Row 7: RAID R-02.
 - Row 8: RAID R-03.
+- Rows 1 to 6 blocked by SCP `p-qsjzj34m` in us-east-1: RAID R-04.
 
 Soma records the design response for each gap in the RAID log (F02-S01 gate).
