@@ -6,7 +6,7 @@ tier: build
 executor: agent
 owner: Venkat
 repo: project-mep-AWS-Code
-status: ready
+status: done
 sow: D2
 due: 2026-11-23
 blocked_by: []
@@ -53,3 +53,4 @@ The PR in `project-mep-AWS-Code` and its passing validator run.
 ## Status log
 
 - 2026-11-19: created (ADR 0002 purpose split: project infrastructure lives in Code)
+- 2026-11-30: done (approved in Studio)
