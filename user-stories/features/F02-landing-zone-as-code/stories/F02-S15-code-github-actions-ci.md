@@ -8,7 +8,7 @@ owner: Venkat
 repo: project-mep-AWS-Code
 status: ready
 sow: D2
-due: 2026-11-30
+due: 2026-12-01
 blocked_by: []
 depends_on_stories: [F02-S12]
 params: []
@@ -44,6 +44,8 @@ introduce synth-time AWS lookups to make CI pass.
 Read `HARNESS.md`, `.kiro/steering/project-context.md` and
 `.kiro/steering/engineering-standards.md` before planning. Use the normal Harness
 test-first workflow. This is not a scaffold story; scaffold unlock stays off.
+
+Apply the F02-S14 lessons: preserve the current Code repository scripts, including teardown, use typed YAML guards that pass strict lint, and verify hosted CI with the Node version from `.nvmrc`.
 
 CDK bootstrap in account 166390307071 / us-east-1 completed on November 30.
 It is separate from this credential-free CI workflow. F02-S09 owns the live
