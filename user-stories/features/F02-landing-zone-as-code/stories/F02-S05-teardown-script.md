@@ -6,7 +6,7 @@ tier: build
 executor: agent
 owner: Venkat
 repo: project-mep-AWS-Infrastructure
-status: ready
+status: done
 sow: D2
 due: 2026-12-17
 blocked_by: []
@@ -51,3 +51,4 @@ Dry-run and real-run logs from the sandbox in `evidence/F02/teardown/`.
 
 - 2026-11-19: created
 - 2026-11-19: baseline-only teardown; refuses while Code stacks exist (ADR 0002 order)
+- 2026-11-30: done; merged Infrastructure PR #5 (https://MEPUSA.ghe.com/MEPUSA/project-mep-AWS-Infrastructure/pull/5, commit fe1a959)
