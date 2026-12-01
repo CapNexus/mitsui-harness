@@ -30,7 +30,7 @@ Source: `WDA-POC-Feature-List.md`, F3. Data workflow steps D2 and D3.
 | ID | Title | Tier | Executor | Blocked by | Status |
 |---|---|---|---|---|---|
 | [F03-S01](stories/F03-S01-network-values-and-change-tickets.md) | Collect the network values and change tickets from Mitsui | integrate | human | DEP-07, DEP-04 | blocked |
-| [F03-S02](stories/F03-S02-workload-vpc-and-subnets.md) | Build the workload VPC with isolated DMS and tool subnets | build | agent | none | ready |
+| [F03-S02](stories/F03-S02-workload-vpc-and-subnets.md) | Build the workload VPC with isolated DMS and tool subnets | build | agent | none | done |
 | [F03-S03](stories/F03-S03-site-to-site-vpn-construct.md) | Build the site-to-site VPN to the Palo Alto | build | agent | none | ready |
 | [F03-S04](stories/F03-S04-privatelink-endpoints.md) | Build the PrivateLink endpoints | build | agent | none | ready |
 | [F03-S05](stories/F03-S05-deploy-network-and-send-palo-alto-config.md) | Deploy the network to the POC account and send the Palo Alto configuration | integrate | mixed | DEP-07, DEP-05 | blocked |
