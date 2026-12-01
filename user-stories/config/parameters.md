@@ -17,7 +17,7 @@ Rules:
 | `account_email_audit` | DEP-03 | `TBD` | placeholder |
 | `account_email_poc` | DEP-03 | `TBD` | placeholder |
 | `billing_contact_email` | DEP-26 | `IT.Procurement@mitsui-ep.com` | set |
-| `budget_monthly_usd` | DEP-26 | `TBD` | placeholder |
+| `budget_monthly_usd` | DEP-26 | `450` | set |
 | `repo_home_url` | DEP-25 | `https://MEPUSA.ghe.com/MEPUSA` | set |
 | `vpc_cidr` | DEP-07 | `TBD (Mitsui-assigned)` | placeholder |
 | `onprem_cidrs` | DEP-07 | `TBD` | placeholder |
@@ -46,7 +46,8 @@ Rules:
 | `s3_tables_namespace` | none | `wda` (proposed default) | placeholder |
 | `geometry_lob_max_kb` | DEP-11 | `64` (proposed DMS limited-LOB cap for shape columns) | placeholder |
 | `bedrock_model_id` | DEP-06 | `TBD (Claude Sonnet-class inference profile)` | placeholder |
-| `codeconnections_connection_arn` | DEP-25 | `TBD (connection to MEPUSA.ghe.com; needed only if the CodePipeline source is selected, RAID D-16)` | placeholder |
+| `codeconnections_connection_arn` | DEP-25 | `TBD (connection to MEPUSA.ghe.com; not used by F02-S09 after RAID D-16; only for the existing F02-S12 Code pipeline, RAID I-12, I-14)` | placeholder |
+| `github_oidc_issuer_url` | DEP-25 | `https://token.actions.mepusa.ghe.com` (expected default for the enterprise; to be verified, RAID D-16) | placeholder |
 | `palo_alto_device_model` | DEP-07 | `TBD (model and PAN-OS version)` | placeholder |
 | `palo_alto_bgp_asn` | DEP-07 | `TBD (only if routing is BGP)` | placeholder |
 | `onprem_dns_servers` | DEP-07 | `TBD (only if SQL Servers are given by name)` | placeholder |
@@ -57,6 +58,8 @@ Notes on values:
   `project-mep-AWS-Infrastructure` and `project-mep-AWS-Code`, stay on `MEPUSA.ghe.com`.
   The organization path `MEPUSA` comes from the inspected submodule remotes
   (`https://MEPUSA.ghe.com/MEPUSA/project-mep-AWS-*.git`).
+- `budget_monthly_usd`: monthly budget amount 450 (USD), Soma's decision on the
+  2026-12-01 call. Mitsui's budget approval is still open (DEP-26).
 
 ## Limits (proposed, Feature List Section 6)
 
