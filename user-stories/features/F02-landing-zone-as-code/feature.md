@@ -32,10 +32,10 @@ Source: `WDA-POC-Feature-List.md`, F2. Drift and compliance exports run again on
 | ID | Title | Tier | Executor | Blocked by | Status |
 |---|---|---|---|---|---|
 | [F02-S01](stories/F02-S01-preflight-and-service-availability.md) | Run the pre-flight checks and confirm services in us-east-1 | integrate | mixed | DEP-06 | in-progress |
-| [F02-S02](stories/F02-S02-cdk-app-and-pipeline-skeleton.md) | Create the CDK app and pipeline skeleton | build | agent | none | ready |
-| [F02-S03](stories/F02-S03-kms-and-logging-baseline.md) | Build the KMS key and log encryption baseline | build | agent | none | ready |
-| [F02-S04](stories/F02-S04-budget-alert-construct.md) | Build the AWS Budgets alert | build | agent | none | ready |
-| [F02-S05](stories/F02-S05-teardown-script.md) | Write and test the teardown script | build | agent | none | done |
+| [F02-S02](stories/F02-S02-cdk-app-and-pipeline-skeleton.md) | Create the CDK app and pipeline skeleton | build | agent | none | done |
+| [F02-S03](stories/F02-S03-kms-and-logging-baseline.md) | Build the KMS key and log encryption baseline | build | agent | none | done |
+| [F02-S04](stories/F02-S04-budget-alert-construct.md) | Build the AWS Budgets alert | build | agent | none | done |
+| [F02-S05](stories/F02-S05-teardown-script.md) | Write and test the teardown script | build | agent | none | ready |
 | [F02-S06](stories/F02-S06-control-tower-landing-zone.md) | Verify the Control Tower landing zone and Region-deny exceptions | integrate | mixed | DEP-02 | blocked |
 | [F02-S07](stories/F02-S07-poc-account-and-identity-center.md) | Verify the POC workload account and IAM Identity Center | integrate | mixed | DEP-02 | blocked |
 | [F02-S08](stories/F02-S08-bedrock-claude-access.md) | Prove a Bedrock Claude call works from the POC account | integrate | mixed | DEP-06 | blocked |
@@ -45,7 +45,7 @@ Source: `WDA-POC-Feature-List.md`, F2. Drift and compliance exports run again on
 | [F02-S12](stories/F02-S12-code-repo-skeleton-and-baseline-lookup.md) | Create the project CDK app, pipeline and baseline lookup in the Code repository | build | agent | none | ready |
 | [F02-S13](stories/F02-S13-publish-baseline-contract.md) | Publish the baseline contract for the Code repository | build | agent | none | ready |
 | [F02-S14](stories/F02-S14-infrastructure-github-actions-ci.md) | Add GitHub Actions validation for the Infrastructure repository | build | agent | none | done |
-| [F02-S15](stories/F02-S15-code-github-actions-ci.md) | Add GitHub Actions validation for the Code repository | build | agent | none | ready |
+| [F02-S15](stories/F02-S15-code-github-actions-ci.md) | Add GitHub Actions validation for the Code repository | build | agent | none | done |
 
 Order: S02 first (S03, S04 and S05 build on it). S12 creates the Code repository's own CDK app after S02 and is the first story in `project-mep-AWS-Code` (scaffold unlock). S13 publishes the baseline contract once S03 and the F3 network stacks exist. S01, then S06, then S07. S08 and S09 need S07. S10 follows S06 and S07. S11 runs on Dec 17 and Dec 23.
 

@@ -6,7 +6,7 @@ tier: build
 executor: agent
 owner: Venkat
 repo: project-mep-AWS-Code
-status: ready
+status: done
 sow: D2
 due: 2026-12-01
 blocked_by: []
@@ -180,3 +180,4 @@ pointer and completion status only after review, merge and a successful main run
 
 - 2026-11-30: prepared for Code CI following F02-S14; implementation and hosted
   verification are pending.
+- 2026-12-01: done. Soma merged [Code PR #2](https://mepusa.ghe.com/MEPUSA/project-mep-AWS-Code/pull/2) as commit `5d8f8b887a8b2db64e8043aaaaa8332a209a3f57`; Harness pins the Code submodule to this commit. Venkat supplied two hosted CI run links, and screenshots show the PR #2 CI run passed in 3m15s and the post-merge `main` CI run passed in 3m5s for commit 5d8f8b8: [run 407688166](https://mepusa.ghe.com/MEPUSA/project-mep-AWS-Code/actions/runs/407688166) and [run 407647876](https://mepusa.ghe.com/MEPUSA/project-mep-AWS-Code/actions/runs/407647876). These links are user-supplied evidence; they were not retrieved or checked through the GitHub API, and the mapping of each link to its trigger has not been independently confirmed. This records hosted CI only: no AWS deployment, OIDC, live baseline gate or teardown was run or verified.
