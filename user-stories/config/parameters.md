@@ -16,9 +16,9 @@ Rules:
 | `account_email_log_archive` | DEP-03 | `TBD` | placeholder |
 | `account_email_audit` | DEP-03 | `TBD` | placeholder |
 | `account_email_poc` | DEP-03 | `TBD` | placeholder |
-| `billing_contact_email` | DEP-26 | `TBD` | placeholder |
+| `billing_contact_email` | DEP-26 | `IT.Procurement@mitsui-ep.com` | set |
 | `budget_monthly_usd` | DEP-26 | `TBD` | placeholder |
-| `repo_home_url` | DEP-25 | `TBD` | placeholder |
+| `repo_home_url` | DEP-25 | `https://MEPUSA.ghe.com/MEPUSA` | set |
 | `vpc_cidr` | DEP-07 | `TBD (Mitsui-assigned)` | placeholder |
 | `onprem_cidrs` | DEP-07 | `TBD` | placeholder |
 | `palo_alto_public_ip` | DEP-07 | `TBD` | placeholder |
@@ -46,11 +46,17 @@ Rules:
 | `s3_tables_namespace` | none | `wda` (proposed default) | placeholder |
 | `geometry_lob_max_kb` | DEP-11 | `64` (proposed DMS limited-LOB cap for shape columns) | placeholder |
 | `bedrock_model_id` | DEP-06 | `TBD (Claude Sonnet-class inference profile)` | placeholder |
-| `codeconnections_connection_arn` | DEP-25 | `TBD (connection to MEPUSA.ghe.com)` | placeholder |
+| `codeconnections_connection_arn` | DEP-25 | `TBD (connection to MEPUSA.ghe.com; needed only if the CodePipeline source is selected, RAID D-16)` | placeholder |
 | `palo_alto_device_model` | DEP-07 | `TBD (model and PAN-OS version)` | placeholder |
 | `palo_alto_bgp_asn` | DEP-07 | `TBD (only if routing is BGP)` | placeholder |
 | `onprem_dns_servers` | DEP-07 | `TBD (only if SQL Servers are given by name)` | placeholder |
 | `endpoint_az_count` | none | `1` (cost estimate; DMS subnets still span 2 AZs) | placeholder |
+
+Notes on values:
+- `repo_home_url`: Noah Jackson confirmed on 2026-11-30 that both repositories,
+  `project-mep-AWS-Infrastructure` and `project-mep-AWS-Code`, stay on `MEPUSA.ghe.com`.
+  The organization path `MEPUSA` comes from the inspected submodule remotes
+  (`https://MEPUSA.ghe.com/MEPUSA/project-mep-AWS-*.git`).
 
 ## Limits (proposed, Feature List Section 6)
 

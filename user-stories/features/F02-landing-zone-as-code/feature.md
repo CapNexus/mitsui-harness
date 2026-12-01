@@ -42,7 +42,7 @@ Source: `WDA-POC-Feature-List.md`, F2. Drift and compliance exports run again on
 | [F02-S09](stories/F02-S09-pipeline-deploy-and-budget-test.md) | Deploy the baseline through the pipeline and test the budget alert | integrate | mixed | DEP-25, DEP-26 | blocked |
 | [F02-S10](stories/F02-S10-remove-cross-account-role.md) | Confirm the elevated cross-account access is removed or scoped | integrate | human | DEP-02 | blocked |
 | [F02-S11](stories/F02-S11-control-tower-evidence-exports.md) | Export Control Tower drift and compliance evidence | integrate | mixed | DEP-02 | blocked |
-| [F02-S12](stories/F02-S12-code-repo-skeleton-and-baseline-lookup.md) | Create the project CDK app, pipeline and baseline lookup in the Code repository | build | agent | none | ready |
+| [F02-S12](stories/F02-S12-code-repo-skeleton-and-baseline-lookup.md) | Create the project CDK app, pipeline and baseline lookup in the Code repository | build | agent | none | done |
 | [F02-S13](stories/F02-S13-publish-baseline-contract.md) | Publish the baseline contract for the Code repository | build | agent | none | ready |
 | [F02-S14](stories/F02-S14-infrastructure-github-actions-ci.md) | Add GitHub Actions validation for the Infrastructure repository | build | agent | none | done |
 | [F02-S15](stories/F02-S15-code-github-actions-ci.md) | Add GitHub Actions validation for the Code repository | build | agent | none | done |
