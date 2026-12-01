@@ -44,7 +44,7 @@ Rules:
 | `test_users` | DEP-14 | `TBD (Entra UPNs for test users A, B, C)` | placeholder |
 | `access_matrix_file` | DEP-16 | `config/access-matrix.yaml` (Appendix E3) | placeholder |
 | `s3_tables_namespace` | none | `wda` (proposed default) | placeholder |
-| `geometry_lob_max_kb` | DEP-11 | `64` (example DMS limited-LOB cap for shape columns; not evidence that source LOBs fit, validate before real loads) | placeholder |
+| `geometry_lob_max_kb` | DEP-11 | `64` (unvalidated example DMS limited-LOB cap for shape columns; not evidence that source LOBs fit, validate before real loads) | placeholder |
 | `bedrock_model_id` | DEP-06 | `TBD (Claude Sonnet-class inference profile)` | placeholder |
 | `codeconnections_connection_arn` | DEP-25 | `TBD (connection to MEPUSA.ghe.com; not used by F02-S09 after RAID D-16; only for the existing F02-S12 Code pipeline, RAID I-12, I-14)` | placeholder |
 | `github_oidc_issuer_url` | DEP-25 | `https://token.actions.mepusa.ghe.com` (expected default for the enterprise; to be verified, RAID D-16) | placeholder |
@@ -52,6 +52,11 @@ Rules:
 | `palo_alto_bgp_asn` | DEP-07 | `TBD (only if routing is BGP)` | placeholder |
 | `onprem_dns_servers` | DEP-07 | `TBD (only if SQL Servers are given by name)` | placeholder |
 | `endpoint_az_count` | none | `1` (cost estimate; DMS subnets still span 2 AZs) | placeholder |
+| `dms_min_capacity_dcu` | none | `2` (offline example per DMS replication config; not an approved live setting) | placeholder |
+| `dms_max_capacity_dcu` | none | `8` (offline example per DMS replication config; not an approved live setting; aggregate cost of three configs to be reassessed) | placeholder |
+| `staging_retention_days` | none | `30` (offline example for the DMS staging bucket lifecycle; not an approved live setting) | placeholder |
+| `dms_source_ssl_mode` | none | `require` (minimum SSL mode for the SQL Server source endpoints, F04-S02; live TLS and certificate validation pending) | set |
+| `secrets_manager_endpoint_override` | none | `TBD (Secrets Manager private-endpoint DNS name from F03-S04; offline DNS fixture until then; no baseline SSM parameter defined)` | placeholder |
 
 Notes on values:
 - `repo_home_url`: Noah Jackson confirmed on 2026-11-30 that both repositories,
