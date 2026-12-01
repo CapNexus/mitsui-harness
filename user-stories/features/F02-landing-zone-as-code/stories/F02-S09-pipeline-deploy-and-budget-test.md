@@ -92,7 +92,8 @@ a planning change.
 - **Repository home.** Noah Jackson confirmed on 2026-11-30 that both existing
   repositories, `project-mep-AWS-Infrastructure` and `project-mep-AWS-Code`, stay on
   `MEPUSA.ghe.com`. This settles where the code lives. DEP-25 stays open for the
-  pipeline source and connection approval (RAID I-12, D-16).
+  pipeline source decision (D-16). If CodePipeline is selected, it also needs source
+  verification (RAID I-12) and Mitsui's CodeConnections connection approval.
 - **Billing contact.** `IT.Procurement@mitsui-ep.com` (`billing_contact_email`). DEP-26
   stays open: the budget amount (`budget_monthly_usd`) is pending Soma, and the budget
   approval is not recorded. Mitsui has not answered which budget-deny SCPs are attached
@@ -160,7 +161,7 @@ a planning change.
 
 | ID | Type | What the story needs | Placeholder used until resolved |
 |---|---|---|---|
-| DEP-25 | A+D | Repository home and connection approval. Repository home confirmed (`MEPUSA.ghe.com`, Noah Jackson, 2026-11-30); source connection still open | `repo_home_url` (set); `codeconnections_connection_arn` only if CodePipeline is selected |
+| DEP-25 | A+D | Repository home and, only if CodePipeline is selected (D-16), CodeConnections connection approval. Repository home confirmed (`MEPUSA.ghe.com`, Noah Jackson, 2026-11-30); pipeline source decision still open | `repo_home_url` (set); `codeconnections_connection_arn` only if CodePipeline is selected |
 | DEP-26 | C+A | Budget approval, amount and billing contact. Billing contact set; amount pending Soma; budget-deny SCP attachments and thresholds unanswered | `budget_monthly_usd`, `billing_contact_email` (set) |
 | DEP-02 (through F02-S07) | D+B | F02-S07 done | none |
 
@@ -169,7 +170,7 @@ DEP-29), tracked in the RAID log:
 
 | RAID | Type | What the story needs | Status |
 |---|---|---|---|
-| I-12 | C+D | Confirmation that the CodePipeline CodeConnections source works with `MEPUSA.ghe.com` in us-east-1: explicit AWS confirmation or an authorized source-fetch test | open |
+| I-12 | C+D | Only if CodePipeline is selected (D-16): confirmation that the CodePipeline CodeConnections source works with `MEPUSA.ghe.com` in us-east-1, through explicit AWS confirmation or an authorized source-fetch test. RAID I-12 also stays open separately for the existing Code pipeline (F02-S12) | open |
 | I-13 | C | Mitsui's RCP assessment for `sts:AssumeRoleWithWebIdentity` with the GitHub Actions OIDC provider, and whether an exception is needed (only if the OIDC option is chosen) | open |
 | D-16 | E | Soma's decision on the deployment option: existing CodePipeline source or GitHub Actions OIDC | open |
 
