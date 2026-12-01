@@ -35,7 +35,7 @@ Source: `WDA-POC-Feature-List.md`, F2. Drift and compliance exports run again on
 | [F02-S02](stories/F02-S02-cdk-app-and-pipeline-skeleton.md) | Create the CDK app and pipeline skeleton | build | agent | none | done |
 | [F02-S03](stories/F02-S03-kms-and-logging-baseline.md) | Build the KMS key and log encryption baseline | build | agent | none | done |
 | [F02-S04](stories/F02-S04-budget-alert-construct.md) | Build the AWS Budgets alert | build | agent | none | done |
-| [F02-S05](stories/F02-S05-teardown-script.md) | Write and test the teardown script | build | agent | none | ready |
+| [F02-S05](stories/F02-S05-teardown-script.md) | Write and test the teardown script | build | agent | none | done |
 | [F02-S06](stories/F02-S06-control-tower-landing-zone.md) | Verify the Control Tower landing zone and Region-deny exceptions | integrate | mixed | DEP-02 | blocked |
 | [F02-S07](stories/F02-S07-poc-account-and-identity-center.md) | Verify the POC workload account and IAM Identity Center | integrate | mixed | DEP-02 | blocked |
 | [F02-S08](stories/F02-S08-bedrock-claude-access.md) | Prove a Bedrock Claude call works from the POC account | integrate | mixed | DEP-06 | blocked |
