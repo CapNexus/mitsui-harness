@@ -45,6 +45,42 @@ Task list Wed Nov 18 (Solution Architect requests the Palo Alto details, items 3
 
 `evidence/F03/appendix-c.md` and the RAID log entries.
 
-## Status log
+## Inputs received from Matt Schiefelbein (2026-12-01 call and Teams chat)
 
+Confirmed by Matt. Values with a parameter are recorded in `config/parameters.md`.
+
+| Item | Value | Parameter |
+|---|---|---|
+| Palo Alto public IP | `64.125.72.210` | `palo_alto_public_ip` (set) |
+| Palo Alto model and PAN-OS | PA-1410, PAN-OS 11.2.10-h7 | `palo_alto_device_model` (set) |
+| Routing | static (no BGP ASN needed) | `palo_alto_routing_type` (set) |
+| AWS VPC CIDR | `10.201.0.0/23` | `vpc_cidr` (set) |
+| On-prem SQL subnet | `172.18.0.0/22` | `onprem_cidrs` (set) |
+| SQL Server IP | `172.18.1.245` | `sql_server_endpoints` (still `placeholder`: port pending) |
+| SQL instance | MEPWELL, SDEDBPROD and MEPS_ARIES are on the same SQL instance in the same data center | `sql_server_endpoints` |
+| Tunnel initiation | AWS may initiate the VPN tunnels | none (story note) |
+| Configuration sharing | Matt will create a restricted OneDrive folder for configuration sharing | none (story note) |
+| Change control | A change request is required. Matt can expedite it outside the normal CAB schedule | none (story note, DEP-04) |
+
+The VPC CIDR `10.201.0.0/23` does not overlap the on-prem subnet `172.18.0.0/22`, and the
+SQL Server IP is inside that subnet.
+
+**Still pending (F03-S01 stays blocked):**
+- The SQL Server TCP port, and whether it is fixed or dynamic. No port is assumed; 1433 is
+  not taken as the default.
+- The final agreed IKE/IPsec settings. The settings discussed so far are a draft only.
+- Explicit confirmation that the public IP `64.125.72.210` is statically assigned.
+- The OneDrive folder and its link.
+- The change-request number and the approved change window.
+- The DNS decision (criterion 4): Matt supplied an IP address, but no explicit decision on
+  IP addresses versus on-prem DNS servers is recorded.
+- The Appendix C sheet (criterion 1): these values came from the call and Teams chat, not
+  from a returned sheet. `evidence/F03/appendix-c.md` is not created.
+
+**Next step.** The agreed VPN follow-up is on Thursday, 2026-12-03, at 2 PM Eastern. A
+calendar invitation is not confirmed, and no deployment date is agreed. Deployment is not
+approved.
+
+## Status log
 - 2026-11-19: created
+- 2026-12-01: recorded Matt Schiefelbein's network inputs from the 2026-12-01 call and Teams chat (public IP, model and PAN-OS, static routing, VPC CIDR, on-prem SQL subnet, SQL Server IP and shared instance, AWS-initiated tunnels, OneDrive sharing, expedited change request). SQL port, final IKE/IPsec settings, static-IP confirmation, the OneDrive link and the change window are pending. VPN follow-up set for 2026-12-03, 2 PM Eastern; no invitation or deployment date confirmed. Still blocked.
