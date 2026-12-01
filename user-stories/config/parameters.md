@@ -19,11 +19,11 @@ Rules:
 | `billing_contact_email` | DEP-26 | `IT.Procurement@mitsui-ep.com` | set |
 | `budget_monthly_usd` | DEP-26 | `450` | set |
 | `repo_home_url` | DEP-25 | `https://MEPUSA.ghe.com/MEPUSA` | set |
-| `vpc_cidr` | DEP-07 | `TBD (Mitsui-assigned)` | placeholder |
-| `onprem_cidrs` | DEP-07 | `TBD` | placeholder |
-| `palo_alto_public_ip` | DEP-07 | `TBD` | placeholder |
-| `palo_alto_routing_type` | DEP-07 | `TBD (static or BGP)` | placeholder |
-| `sql_server_endpoints` | DEP-07, DEP-08 | `TBD (host, fixed port for MEPWELL, SDEDBPROD, MEPS_ARIES)` | placeholder |
+| `vpc_cidr` | DEP-07 | `10.201.0.0/23` | set |
+| `onprem_cidrs` | DEP-07 | `172.18.0.0/22` | set |
+| `palo_alto_public_ip` | DEP-07 | `64.125.72.210` | set |
+| `palo_alto_routing_type` | DEP-07 | `static` | set |
+| `sql_server_endpoints` | DEP-07, DEP-08 | `TBD (host 172.18.1.245 for MEPWELL, SDEDBPROD and MEPS_ARIES, one instance; TCP port pending)` | placeholder |
 | `approved_table_list` | DEP-10 | `config/approved-tables.yaml` (Appendix E1), empty until signed | placeholder |
 | `sdedbprod_mode` | DEP-11 | `undecided` (`compress_state0` or `evw_views`) | placeholder |
 | `load_window` | DEP-12 | `01:00-04:00 America/Chicago` (example only) | placeholder |
@@ -48,7 +48,7 @@ Rules:
 | `bedrock_model_id` | DEP-06 | `TBD (Claude Sonnet-class inference profile)` | placeholder |
 | `codeconnections_connection_arn` | DEP-25 | `TBD (connection to MEPUSA.ghe.com; not used by F02-S09 after RAID D-16; only for the existing F02-S12 Code pipeline, RAID I-12, I-14)` | placeholder |
 | `github_oidc_issuer_url` | DEP-25 | `https://token.actions.mepusa.ghe.com` (expected default for the enterprise; to be verified, RAID D-16) | placeholder |
-| `palo_alto_device_model` | DEP-07 | `TBD (model and PAN-OS version)` | placeholder |
+| `palo_alto_device_model` | DEP-07 | `PA-1410, PAN-OS 11.2.10-h7` | set |
 | `palo_alto_bgp_asn` | DEP-07 | `TBD (only if routing is BGP)` | placeholder |
 | `onprem_dns_servers` | DEP-07 | `TBD (only if SQL Servers are given by name)` | placeholder |
 | `endpoint_az_count` | none | `1` (cost estimate; DMS subnets still span 2 AZs) | placeholder |
@@ -60,6 +60,14 @@ Notes on values:
   (`https://MEPUSA.ghe.com/MEPUSA/project-mep-AWS-*.git`).
 - `budget_monthly_usd`: monthly budget amount 450 (USD), Soma's decision on the
   2026-12-01 call. Mitsui's budget approval is still open (DEP-26).
+- `vpc_cidr`, `onprem_cidrs`, `palo_alto_public_ip`, `palo_alto_routing_type`,
+  `palo_alto_device_model`: confirmed by Matt Schiefelbein on the 2026-12-01 call and
+  Teams chat. Still pending: explicit confirmation that the public IP is statically
+  assigned. `palo_alto_bgp_asn` does not apply while routing is static.
+- `sql_server_endpoints`: Matt confirmed host `172.18.1.245`, with MEPWELL, SDEDBPROD and
+  MEPS_ARIES on the same SQL instance in the same data center (2026-12-01). The TCP port,
+  and whether it is fixed or dynamic, is pending; no port is assumed. The status stays
+  `placeholder` until the port is confirmed.
 
 ## Limits (proposed, Feature List Section 6)
 

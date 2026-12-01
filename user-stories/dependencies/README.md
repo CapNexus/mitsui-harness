@@ -23,10 +23,10 @@ Status values: `open`, `requested`, `in-progress`, `resolved`, `slipped`. A `sli
 | DEP-01 | Named owners and backups | Noah Jackson | Nov 16 | D | resolved | F1 | Owners named at the team meeting; no backups named, backups optional (RAID D-09). Attested by Soma Muniyappa 2026-11-20. |
 | DEP-02 | Management account, root MFA, cross-account role | Noah Jackson, Matt Schiefelbein | Nov 17 | D+B | in-progress | F2, F3, F6 | Control Tower set up by Mitsui in management account 463768556578 (all-features mode). CapNexus has CapNexusDeploymentRole in the Identity Delegated Admin account 166390307071, which is also the POC account (RAID D-15), without external ID or MFA; role accepted without them (RAID D-14). No management-account role yet; Mitsui answers management-account questions in writing (Soma Muniyappa, 2026-11-22). |
 | DEP-03 | Three account emails | Noah Jackson | Nov 18 | D+A | open | F2, F4 | |
-| DEP-04 | Change-freeze calendar and CAB rules | Noah Jackson | Week 1 | C | open | F1, F3 | |
+| DEP-04 | Change-freeze calendar and CAB rules | Noah Jackson | Week 1 | C | in-progress | F1, F3 | Matt Schiefelbein, 2026-12-01: the VPN work needs a change request, and Matt can expedite it outside the normal CAB schedule. Still open: change-request number, approved change window and change-freeze calendar. |
 | DEP-05 | InfoSec, vendor and data-copy approval | Noah Jackson (names reviewer) | Week 1 and ongoing | C | open | F3, F4 | |
 | DEP-06 | Region, service availability, Bedrock access and quotas | Soma (Solution Architect), Matt, Noah | Week 1 | A+D | open | F2, F8, F9 | |
-| DEP-07 | VPN, IP plan, DNS, firewall rules | Matt Schiefelbein | Nov 20 | A+D | open | F3, F4 | |
+| DEP-07 | VPN, IP plan, DNS, firewall rules | Matt Schiefelbein | Nov 20 | A+D | in-progress | F3, F4 | Matt Schiefelbein, 2026-12-01 call and Teams chat: public IP, PA-1410 / PAN-OS 11.2.10-h7, static routing, VPC CIDR, on-prem SQL subnet and SQL Server IP received (F03-S01, `config/parameters.md`). Still open: SQL TCP port (fixed or dynamic), final IKE/IPsec settings, static-IP confirmation, DNS decision and the OneDrive sharing link. VPN follow-up 2026-12-03, 2 PM Eastern. |
 | DEP-08 | Source inventory, mixed-mode authentication, TDE | DBAs via Noah | Week 1 | D+A | open | F4 | |
 | DEP-09 | Read-only SQL logins | Noah Jackson, DBAs | Nov 20 | B | open | F4 | |
 | DEP-10 | Approved table list | Noah Jackson | Nov 27 | A+C | open | F4, F5 | |
