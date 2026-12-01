@@ -95,17 +95,18 @@ a planning change.
   pipeline source decision (D-16). If CodePipeline is selected, it also needs source
   verification (RAID I-12) and Mitsui's CodeConnections connection approval.
 - **Billing contact.** `IT.Procurement@mitsui-ep.com` (`billing_contact_email`). DEP-26
-  stays open: the budget amount (`budget_monthly_usd`) is pending Soma, and the budget
-  approval is not recorded. Mitsui has not answered which budget-deny SCPs are attached
-  or what their thresholds are.
+  stays open: the monthly budget amount is now set (`budget_monthly_usd` = 450, Soma's
+  decision on the 2026-12-01 call), but Mitsui's budget approval is not recorded. Mitsui
+  has not answered which budget-deny SCPs are attached or what their thresholds are.
 - **CDK bootstrap.** The `CDKToolkit` stack reached `CREATE_COMPLETE` in account
   `166390307071`, us-east-1, on 2026-11-30, as shown in CLI output supplied by Venkat.
   This confirms the bootstrap only. Baseline/project deployment and deployment-pipeline
   execution are not verified by this bootstrap evidence.
-- **Cost-center tag.** `mep-wda-poc` is the cost-center tag value Venkat selected. It is
-  not a formally approved Mitsui accounting code. The tag config field
-  (`tag_cost_center`) is not in `config/parameters.md` and still holds `TBD` in both
-  repositories; changing it is a separate config change.
+- **Project tag.** Soma confirmed `mep-wda-poc` as the project tag on the 2026-12-01 call.
+  It is not a formal Mitsui accounting code. Venkat originally selected it as the
+  cost-center tag value. The tag config fields are not in `config/parameters.md`, and
+  `tag_cost_center` still holds `TBD` in both repositories; changing it is a separate
+  config change.
 
 ## Planning clarifications (2026-12-01)
 
@@ -162,7 +163,7 @@ a planning change.
 | ID | Type | What the story needs | Placeholder used until resolved |
 |---|---|---|---|
 | DEP-25 | A+D | Repository home and, only if CodePipeline is selected (D-16), CodeConnections connection approval. Repository home confirmed (`MEPUSA.ghe.com`, Noah Jackson, 2026-11-30); pipeline source decision still open | `repo_home_url` (set); `codeconnections_connection_arn` only if CodePipeline is selected |
-| DEP-26 | C+A | Budget approval, amount and billing contact. Billing contact set; amount pending Soma; budget-deny SCP attachments and thresholds unanswered | `budget_monthly_usd`, `billing_contact_email` (set) |
+| DEP-26 | C+A | Budget approval, amount and billing contact. Billing contact set; monthly amount set (450 USD, Soma, 2026-12-01 call); Mitsui budget approval and budget-deny SCP attachments and thresholds unanswered | `budget_monthly_usd` (set), `billing_contact_email` (set) |
 | DEP-02 (through F02-S07) | D+B | F02-S07 done | none |
 
 Open items not yet in the dependency register (its checker accepts only DEP-01 to
@@ -185,3 +186,4 @@ That directory is in `project-mep-AWS-Infrastructure`, the repository this story
 - 2026-11-30: POC account is `166390307071` (RAID D-15). Blank Canvas `108953016877` is not used.
 - 2026-12-01: recorded that CodePipeline source compatibility with `MEPUSA.ghe.com` is unverified (RAID I-12), the proposed GitHub Actions OIDC option and its trust constraints pending Soma's decision (RAID D-16), the open Mitsui RCP assessment (RAID I-13) and the F02-S12 follow-up (RAID I-14). No OIDC, deployment or source-fetch verification has been done.
 - 2026-12-01: recorded Noah Jackson's 2026-11-30 repository-home confirmation, the billing contact, the 2026-11-30 CDK bootstrap (bootstrap only) and the cost-center tag status, and verified the documented GHE.com STS condition keys. Added planning clarifications for S07, live `cdk diff`, the KMS helper, the conditional connection ARN and the S13 contract. Needs rescheduling; no new due date agreed. Still blocked.
+- 2026-12-01: recorded Soma's decisions from the 2026-12-01 call: monthly budget amount 450 USD (`budget_monthly_usd` set) and `mep-wda-poc` confirmed as the project tag (not a formal Mitsui accounting code). DEP-26 stays open for Mitsui's budget approval and the budget-deny SCP answers. D-16 is still pending; S09 is still blocked.

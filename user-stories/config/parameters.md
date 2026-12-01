@@ -17,7 +17,7 @@ Rules:
 | `account_email_audit` | DEP-03 | `TBD` | placeholder |
 | `account_email_poc` | DEP-03 | `TBD` | placeholder |
 | `billing_contact_email` | DEP-26 | `IT.Procurement@mitsui-ep.com` | set |
-| `budget_monthly_usd` | DEP-26 | `TBD` | placeholder |
+| `budget_monthly_usd` | DEP-26 | `450` | set |
 | `repo_home_url` | DEP-25 | `https://MEPUSA.ghe.com/MEPUSA` | set |
 | `vpc_cidr` | DEP-07 | `TBD (Mitsui-assigned)` | placeholder |
 | `onprem_cidrs` | DEP-07 | `TBD` | placeholder |
@@ -57,6 +57,8 @@ Notes on values:
   `project-mep-AWS-Infrastructure` and `project-mep-AWS-Code`, stay on `MEPUSA.ghe.com`.
   The organization path `MEPUSA` comes from the inspected submodule remotes
   (`https://MEPUSA.ghe.com/MEPUSA/project-mep-AWS-*.git`).
+- `budget_monthly_usd`: monthly budget amount 450 (USD), Soma's decision on the
+  2026-12-01 call. Mitsui's budget approval is still open (DEP-26).
 
 ## Limits (proposed, Feature List Section 6)
 
