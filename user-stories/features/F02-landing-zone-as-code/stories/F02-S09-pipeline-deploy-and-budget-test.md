@@ -112,21 +112,45 @@ created once, before the first workflow run, through access that is already auth
    This is a human deploy from code, not a console change. Agents never run it.
 3. Venkat records read-only evidence that the provider and role match the template
    (criterion 3).
-4. The deploy workflow never deploys or changes the trust stack, so it cannot widen its
-   own trust or permissions. Later changes to the trust stack follow steps 1 to 3. The
-   implementation plan confirms this split.
+4. The deploy workflow is not meant to deploy or change the trust stack. Later changes
+   to the trust stack follow steps 1 to 3. Keeping the trust stack separate does not by
+   itself stop the workflow from changing its own trust or permissions. The workflow's
+   deployment path runs CloudFormation with the CDK bootstrap execution role, and that
+   role can change IAM resources in the account, including the OIDC provider and the
+   deployment role. The protection has to come from restricting the permission chain
+   below. The implementation plan confirms both the split and those restrictions.
 
 Before step 2 can run:
 - the issuer, `sub` format and any IDs are verified;
 - Mitsui has given its RCP assessment (I-13);
 - Mitsui's SCPs and RCPs allow `CapNexusDeploymentRole` to create the IAM OIDC provider
   and the role (not verified);
-- the deployment role's permissions are agreed (see below).
+- the complete permission chain below is reviewed and restricted.
 
-**Deployment role permissions (open).** The intended scope is least privilege: the role
-may only assume the CDK bootstrap roles created by the 2026-11-30 bootstrap, and holds no
-other permissions. The exact role names and bootstrap qualifier must be read from the
-`CDKToolkit` stack, not assumed. Any wildcard needs a cdk-nag suppression with a written
+**Deployment permission chain (open).** Review and restrict every link the workflow can
+reach, not only the OIDC role:
+
+1. **OIDC deployment role.** It may only assume the specific CDK bootstrap roles the
+   deployment needs, and holds no other permissions.
+2. **Assumable CDK bootstrap roles.** These are the deploy, file-publishing and any
+   image-publishing or lookup roles. Their names and the bootstrap qualifier come from the
+   `CDKToolkit` stack of the 2026-11-30 bootstrap, not from assumptions. Check what each
+   one can do and who it trusts.
+3. **CloudFormation execution role.** Its permissions bound what any deployed template
+   can change. The CDK default bootstrap gives it AdministratorAccess unless the
+   bootstrap was customized. This is not verified for the 2026-11-30 bootstrap. If it is
+   broad, the workflow can modify the OIDC provider and the deployment role through
+   CloudFormation, and it needs restricting.
+4. **`iam:PassRole` paths.** Find every role that can pass the execution role or any
+   other role to CloudFormation or other services, and limit each to the intended
+   roles and services.
+
+The controls have to stop the OIDC provider and the deployment role from being modified
+through this deployment path. Examples are a restricted execution role, a permissions
+boundary, an explicit deny on those resources, or an SCP. Which controls to use is
+decided in the implementation plan. Changing the bootstrap or the execution role is a
+human step through authorized access, like the bootstrap itself. Any wildcard needs a
+cdk-nag suppression with a written
 reason (architecture-3).
 
 ## Confirmed facts (recorded 2026-12-01)
@@ -160,8 +184,10 @@ reason (architecture-3).
 - **Harness steering (RAID I-15).** The frozen steering files say deployment goes through
   the CDK Pipelines pipeline (`.kiro/steering/infra.md` commands_scripts-2, and
   `engineering-standards.md`). D-16 replaces that for the baseline with a GitHub Actions
-  workflow that runs `cdk deploy` behind the protected `poc` environment. A human harness
-  change must update the steering before S09 is implemented. Agents may not edit `.kiro/`.
+  workflow that runs `cdk deploy` behind the protected `poc` environment. D-16 is already
+  decided, so no further architecture decision is needed. The remaining work is to align
+  the frozen steering through the authorized harness maintenance process before S09 is
+  implemented. Steering changes require that authorized maintenance process; this planning change does not edit the steering.
 - **Live `cdk diff` (criterion 4).** Agents never run it, and the credential-free GitHub
   Actions CI (F02-S14, F02-S15) is built to reject it. After a deployment it is run by a
   job in the approved deploy workflow in the protected `poc` environment, or by Venkat
@@ -194,8 +220,9 @@ reason (architecture-3).
 
 1. Given the OIDC trust stack in the Infrastructure CDK app, when it is synthesized, then it defines one IAM OIDC provider for the verified issuer (`github_oidc_issuer_url`) with client ID `sts.amazonaws.com`, and one deployment role whose trust policy allows only `sts:AssumeRoleWithWebIdentity` from that provider, with `aud` = `sts.amazonaws.com` and the verified repository, `refs/heads/main` and `poc` environment conditions.
    - verify: CDK assertion tests (`Template.fromStack`) check the provider URL and client ID and every trust condition. Negative assertions reject a missing or wildcard repository, ref or environment condition, any other repository, and a `sub` value built by concatenating branch and environment.
-2. Given the deployment role, when its permissions are synthesized, then it can only assume the CDK bootstrap roles of the 2026-11-30 bootstrap and holds no other permissions, and no IAM user or access key is created.
-   - verify: CDK assertion tests on the role policy and a resource count of zero for IAM users and access keys; cdk-nag shows no unsuppressed findings.
+2. Given the deployment permission chain (OIDC deployment role, assumable CDK bootstrap roles, CloudFormation execution role and `iam:PassRole` paths), when it is reviewed, then the OIDC role can only assume the specific bootstrap roles it needs and holds no other permissions, no IAM user or access key is created, and controls stop the OIDC provider and the deployment role from being modified through the workflow's deployment path.
+   - verify: CDK assertion tests on the OIDC role policy, and a resource count of zero for IAM users and access keys; cdk-nag shows no unsuppressed findings.
+   - verify: evidence of the controls that protect the OIDC provider and the deployment role from modification through the deployment path. This is the reviewed permissions of the bootstrap roles and the CloudFormation execution role, the `iam:PassRole` paths, and the restriction applied (for example a restricted execution role, permissions boundary, explicit deny or SCP), as read-only output or a policy listing saved in `evidence/F02/pipeline/`.
 3. Given the reviewed trust stack, when Venkat provisions it once from the merged `main` commit, then the provider and role in `166390307071` match the synthesized template.
    - verify: read-only `aws iam get-open-id-connect-provider` and `aws iam get-role` output saved as evidence.
    - gate: Venkat provisions the stack through `CapNexusDeploymentRole`. Agents never deploy it.
@@ -223,15 +250,16 @@ DEP-29), tracked in the RAID log:
 | RAID | Type | What the story needs | Status |
 |---|---|---|---|
 | I-13 | C | Mitsui's RCP assessment for `sts:AssumeRoleWithWebIdentity` with the GitHub Actions OIDC provider, and whether an exception is needed | open |
-| I-15 | E | Human harness change so the steering allows the GitHub Actions OIDC deploy workflow | open |
+| I-15 | E | Align the frozen harness steering with the decided D-16 through the authorized harness maintenance process (no new architecture decision) | open |
 | D-16 | E | Deployment option: GitHub Actions with OIDC (Soma Muniyappa, 2026-12-01) | closed |
 
 Not S09 blockers: I-12 (CodePipeline source compatibility, now only for the Code
 pipeline) and I-14 (Code repository delivery follow-up).
 
-Other open prerequisites: the deployment role's permissions (exact bootstrap role names
-and qualifier); whether Mitsui's SCPs and RCPs allow the provider and role to be created;
-the KMS helper's protected npm-script change; rescheduling.
+Other open prerequisites: review and restriction of the complete deployment permission
+chain (OIDC role, CDK bootstrap roles and qualifier, CloudFormation execution role,
+`iam:PassRole` paths); whether Mitsui's SCPs and RCPs allow the provider and role to be
+created; the KMS helper's protected npm-script change; rescheduling.
 
 ## Evidence
 
@@ -246,3 +274,5 @@ That directory is in `project-mep-AWS-Infrastructure`, the repository this story
 - 2026-12-01: recorded Noah Jackson's 2026-11-30 repository-home confirmation, the billing contact, the 2026-11-30 CDK bootstrap (bootstrap only) and the cost-center tag status, and verified the documented GHE.com STS condition keys. Added planning clarifications for S07, live `cdk diff`, the KMS helper, the conditional connection ARN and the S13 contract. Needs rescheduling; no new due date agreed. Still blocked.
 - 2026-12-01: recorded Soma's decisions from the 2026-12-01 call: monthly budget amount 450 USD (`budget_monthly_usd` set) and `mep-wda-poc` confirmed as the project tag (not a formal Mitsui accounting code). DEP-26 stays open for Mitsui's budget approval and the budget-deny SCP answers. D-16 is still pending; S09 is still blocked.
 - 2026-12-01: D-16 decided: Soma Muniyappa replied "let use GitHub action with OIDC". Rewrote the story, criteria and human gates for a GitHub Actions OIDC deployment from Infrastructure `main` through the protected `poc` environment, and documented how Venkat provisions the OIDC provider and deployment role through `CapNexusDeploymentRole`. Removed CodeConnections approval, `codeconnections_connection_arn` and I-12 as S09 blockers; I-12 and I-14 stay open for the Code pipeline. Issuer and claims, role permissions, the RCP assessment (I-13), the steering change (I-15), F02-S07, DEP-25, DEP-26 and rescheduling stay open. S09 is still blocked.
+
+- 2026-12-01: PR #22 review. Removed the claim that a separate trust stack stops the workflow from widening its own trust or permissions. Added the requirement to review and restrict the complete deployment permission chain (OIDC role, CDK bootstrap roles, CloudFormation execution role, `iam:PassRole` paths). Criterion 2 now requires evidence of the controls that protect the OIDC provider and deployment role from modification through that path. Clarified that I-15 is steering alignment for the decided D-16, not a new architecture decision. S09 is still blocked.
