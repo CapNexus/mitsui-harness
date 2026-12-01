@@ -23,7 +23,7 @@ Rules:
 | `onprem_cidrs` | DEP-07 | `172.18.0.0/22` | set |
 | `palo_alto_public_ip` | DEP-07 | `64.125.72.210` | set |
 | `palo_alto_routing_type` | DEP-07 | `static` | set |
-| `sql_server_endpoints` | DEP-07, DEP-08 | `TBD (host 172.18.1.245 for MEPWELL, SDEDBPROD and MEPS_ARIES, one instance; TCP port pending)` | placeholder |
+| `sql_server_endpoints` | DEP-07, DEP-08 | `172.18.1.245:1433` for MEPWELL, SDEDBPROD and MEPS_ARIES (one instance) | set |
 | `approved_table_list` | DEP-10 | `config/approved-tables.yaml` (Appendix E1), empty until signed | placeholder |
 | `sdedbprod_mode` | DEP-11 | `undecided` (`compress_state0` or `evw_views`) | placeholder |
 | `load_window` | DEP-12 | `01:00-04:00 America/Chicago` (example only) | placeholder |
@@ -44,7 +44,7 @@ Rules:
 | `test_users` | DEP-14 | `TBD (Entra UPNs for test users A, B, C)` | placeholder |
 | `access_matrix_file` | DEP-16 | `config/access-matrix.yaml` (Appendix E3) | placeholder |
 | `s3_tables_namespace` | none | `wda` (proposed default) | placeholder |
-| `geometry_lob_max_kb` | DEP-11 | `64` (proposed DMS limited-LOB cap for shape columns) | placeholder |
+| `geometry_lob_max_kb` | DEP-11 | `64` (example DMS limited-LOB cap for shape columns; not evidence that source LOBs fit, validate before real loads) | placeholder |
 | `bedrock_model_id` | DEP-06 | `TBD (Claude Sonnet-class inference profile)` | placeholder |
 | `codeconnections_connection_arn` | DEP-25 | `TBD (connection to MEPUSA.ghe.com; not used by F02-S09 after RAID D-16; only for the existing F02-S12 Code pipeline, RAID I-12, I-14)` | placeholder |
 | `github_oidc_issuer_url` | DEP-25 | `https://token.actions.mepusa.ghe.com` (expected default for the enterprise; to be verified, RAID D-16) | placeholder |
@@ -65,9 +65,10 @@ Notes on values:
   Teams chat. Still pending: explicit confirmation that the public IP is statically
   assigned. `palo_alto_bgp_asn` does not apply while routing is static.
 - `sql_server_endpoints`: Matt confirmed host `172.18.1.245`, with MEPWELL, SDEDBPROD and
-  MEPS_ARIES on the same SQL instance in the same data center (2026-12-01). The TCP port,
-  and whether it is fixed or dynamic, is pending; no port is assumed. The status stays
-  `placeholder` until the port is confirmed.
+  MEPS_ARIES on the same SQL instance in the same data center (2026-12-01 call and Teams
+  chat), and TCP port 1433 (email, 2026-12-01). These are confirmed connection inputs.
+  Whether 1433 is a fixed-port configuration, and whether the sources are reachable, have
+  not been tested (F03-S06, F04-S09).
 
 ## Limits (proposed, Feature List Section 6)
 

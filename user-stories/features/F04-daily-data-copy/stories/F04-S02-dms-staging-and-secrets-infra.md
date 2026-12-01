@@ -11,7 +11,7 @@ sow: D3
 due: 2026-11-24
 blocked_by: []
 depends_on_stories: [F02-S12]
-params: [sql_server_endpoints, onprem_cidrs, secret_dms_mepwell, secret_dms_sdedbprod, secret_dms_meps_aries, aws_home_region]
+params: [sql_server_endpoints, onprem_cidrs, secret_dms_mepwell, secret_dms_sdedbprod, secret_dms_meps_aries, aws_home_region, geometry_lob_max_kb]
 human_gates: []
 ---
 
@@ -27,25 +27,128 @@ Endpoints and secrets use placeholders from `config/parameters.md`. The harness 
 
 Out of scope: table mappings (F04-S03), the load into S3 Tables (F04-S05), alarms (F04-S07).
 
+## Decisions (planning clarification, 2026-12-01)
+
+These answer the F04-S02 analysis questions. They are build decisions for the Code
+repository. They do not resolve the live dependencies below.
+
+**Replication layout.** Three DMS Serverless full-load replication configs, three SQL
+Server source endpoints and three S3 target endpoints. All three targets write to one
+staging bucket, each under its own `BucketFolder`. They share one replication subnet
+group and the imported baseline DMS security group.
+
+| Database | Source endpoint `DatabaseName` | Secret | Target `BucketFolder` | Replication config |
+|---|---|---|---|---|
+| MEPWELL | `MEPWELL` | `wda/dms/mepwell` | `mepwell` | MEPWELL source to `mepwell` target |
+| SDEDBPROD | `SDEDBPROD` | `wda/dms/sdedbprod` | `sdedbprod` | SDEDBPROD source to `sdedbprod` target |
+| MEPS_ARIES | `MEPS_ARIES` | `wda/dms/meps_aries` | `meps_aries` | MEPS_ARIES source to `meps_aries` target |
+
+**Confirmed source connection inputs.** Matt Schiefelbein confirmed by email on
+2026-12-01 that the SQL Server port is TCP 1433. On the 2026-12-01 call and Teams chat he
+confirmed that MEPWELL, SDEDBPROD and MEPS_ARIES are all on `172.18.1.245`, and that the
+on-prem CIDR is `172.18.0.0/22`. These are confirmed connection inputs only. Whether 1433
+is a fixed-port configuration, and whether the sources are reachable, have not been
+tested (F03-S06, F04-S09).
+
+**Configuration.** Offline example values, clearly labelled as examples, are used for
+synth and unit tests. Real deployment values come from typed deployment configuration
+under their `config/parameters.md` names. A missing value fails synth naming the
+parameter.
+
+**TLS to the sources.** Each SQL Server source endpoint requires TLS. `require` is the
+minimum SSL mode. DMS supports `require` and `verify-full` for SQL Server, and not
+`verify-ca`. Live TLS and certificate validation are pending. Whether `verify-full` can be
+used depends on the server certificate and CA chain, and that has not been checked.
+
+**Staging bucket.**
+- Parquet output.
+- SSE-KMS with the imported baseline key (`/mep/baseline/kms/key-arn`).
+- Public access blocked and TLS enforced.
+- Retention configurable as a lifecycle rule. It is not fixed in code.
+- Each S3 target endpoint has its own access role, with only these permissions:
+  - `s3:PutObject`, `s3:DeleteObject` and `s3:PutObjectTagging` on objects under that
+    target's database prefix (`mepwell/*`, `sdedbprod/*` or `meps_aries/*`);
+  - `s3:ListBucket` on the staging bucket ARN;
+  - `kms:GenerateDataKey` and `kms:Decrypt` on the imported baseline key ARN.
+
+  Whether the baseline key policy actually allows these roles is unverified. It must be
+  checked before deployment, and this story does not change the baseline key policy.- Typed references to the bucket, the endpoints and the replication configs are exposed
+  for downstream stories (F04-S03, F04-S05, F04-S07, F04-S08).
+
+**Secrets.**
+- The three named secrets (`wda/dms/mepwell`, `wda/dms/sdedbprod`, `wda/dms/meps_aries`)
+  are created with the imported baseline key. Each gets a generated placeholder password
+  at deployment. No real SQL credentials are written in code or config.
+- The secret JSON uses the DMS fields `username`, `password`, `host` and `port`.
+- Each source endpoint sets `DatabaseName`, `SecretsManagerSecretId` and
+  `SecretsManagerAccessRoleArn`. It does not also set `ServerName`, `Port`, `Username` or
+  `Password`.
+- `secretsManagerEndpointOverride` is supported through a typed input holding the
+  Secrets Manager private-endpoint DNS name. An offline fixture is used until F03-S04
+  (Uday) supplies the real value. That value is not in the ADR 0002 baseline contract
+  today. Code reading it from `/mep/baseline/` first needs an Infrastructure change that
+  publishes it (project-context rule context-6). This is an open item, not a Code
+  workaround.
+- A human supplies the actual credentials in F04-S09.
+- Baseline key-policy access for DMS and Secrets Manager is unverified and must be checked
+  before deployment. This story does not change the baseline key policy and does not add
+  automatic suppressions of security findings.
+
+**Account-level DMS prerequisites.** These are outside the Code project stack and are
+deployment prerequisites. Their existence and permissions are unverified.
+- `dms-vpc-role`.
+- `dms-cloudwatch-logs-role`.
+- The service-linked role `AWSServiceRoleForDMSServerless`. DMS creates it when a
+  replication first starts if it is absent. The identity that starts it then needs
+  `iam:CreateServiceLinkedRole` for the service name `dms.amazonaws.com`.
+
+F04-S02 creates only the project-specific endpoint access roles: the Secrets Manager
+access role for the source endpoints and the S3 access role for the target endpoints.
+
+**Mappings, capacity and LOBs.**
+- Table mappings are offline fixtures, clearly labelled, until F04-S03 provides the
+  approved mappings. This story does not start a replication or add a schedule.
+- Capacity is configurable per replication config. 2 to 8 DCU per config is a provisional
+  build assumption, not approved production sizing. With three configs the aggregate cost
+  must be reassessed against `adr/WDA-POC-AWS-Run-Cost-Estimate.md`, which assumed one
+  load.
+- The LOB limit is configurable (`geometry_lob_max_kb`). The 64 KiB value is an example.
+  It is not evidence that source LOBs fit, and it must be validated before real loads
+  with the mapping and GIS work (F04-S03, F04-S10).
+
 ## Acceptance criteria
 
-1. Given the CDK app, when it is synthesized, then it contains one DMS replication config (Serverless), three SQL Server source endpoints and one S3 target endpoint, and each source endpoint reads its credentials from the matching secret name (`wda/dms/mepwell`, `wda/dms/sdedbprod`, `wda/dms/meps_aries`).
-   - verify: `npm test` (CDK assertion tests) passes in `project-mep-AWS-Code`.
-2. Given the synthesized template, when it is checked, then the staging bucket blocks public access, enforces TLS, and is encrypted with the customer-managed KMS key, and the three secrets use the same key.
-   - verify: CDK assertion tests and `cdk-nag` (AwsSolutions pack) run with no unsuppressed errors.
-3. Given the synthesized template, when it is checked, then DMS runs only in the DMS subnet and its security group allows outbound traffic only to `onprem_cidrs` on the SQL Server ports and to the S3 endpoint.
-   - verify: CDK assertion test on the replication subnet group and security group rules.
+1. Given the CDK app, when it is synthesized, then it contains three DMS Serverless full-load replication configs, three SQL Server source endpoints and three S3 target endpoints. All three targets use one staging bucket, with `BucketFolder` values `mepwell`, `sdedbprod` and `meps_aries`. Each config pairs the matching source and target (MEPWELL to `mepwell`, SDEDBPROD to `sdedbprod`, MEPS_ARIES to `meps_aries`). Each source endpoint has its `DatabaseName`, reads its credentials from the matching secret (`wda/dms/mepwell`, `wda/dms/sdedbprod`, `wda/dms/meps_aries`) through `SecretsManagerSecretId` and `SecretsManagerAccessRoleArn`, sets no `ServerName`, `Port`, `Username` or `Password`, and requires TLS with SSL mode `require` or stricter. Capacity, retention, LOB limit and the Secrets Manager endpoint override come from typed configuration.
+   - verify: `npm test` (CDK assertion tests) passes in `project-mep-AWS-Code`, including resource counts, the source/config/target pairing, the `BucketFolder` values and negative assertions on the forbidden endpoint properties.
+2. Given the synthesized template, when it is checked, then the staging bucket writes Parquet, blocks public access, enforces TLS, is encrypted with SSE-KMS using the imported baseline key and has a configurable lifecycle retention. The three secrets use the same key and hold only generated placeholder passwords. Each source endpoint access role is limited to its own secret and the key. Each S3 target access role has exactly `s3:PutObject`, `s3:DeleteObject` and `s3:PutObjectTagging` on objects under its own database prefix, `s3:ListBucket` on the staging bucket ARN, and `kms:GenerateDataKey` and `kms:Decrypt` on the imported baseline key ARN. Actual key-policy access is unverified and is not changed by this story.
+   - verify: CDK assertion tests, and `cdk-nag` (AwsSolutions pack) with no unsuppressed errors. Any suppression needs a written reason; none is added automatically.
+3. Given the synthesized template, when it is checked, then the replication subnet group uses the imported baseline DMS subnet IDs (`/mep/baseline/subnets/dms`), every replication config attaches the imported baseline DMS security group (`/mep/baseline/sg/dms`), and the Code app creates no subnets, security groups, security group rules or routes.
+   - verify: CDK assertion tests on the replication subnet group and each config's security groups, and resource counts of zero for `AWS::EC2::Subnet`, `AWS::EC2::SecurityGroup`, security group ingress and egress rules, and `AWS::EC2::Route`.
+   - The network rules (DMS egress only to `onprem_cidrs` on the SQL Server port and to the endpoints) and private Secrets Manager access are verified in `project-mep-AWS-Infrastructure` (F03-S02, F03-S04). That verification is not part of this story and is not claimed as passed here.
 4. Given the synthesized template, when it is checked, then no DMS endpoint has SQL Server as a target, so nothing can write back to the sources (feature criterion 9).
    - verify: CDK assertion test fails if any endpoint with engine `sqlserver` has type `target`.
-
 ## Dependencies
 
 | ID | Type | What the story needs | Placeholder used until resolved |
 |---|---|---|---|
-| DEP-07 | A+D | SQL Server hosts, ports, on-prem CIDRs | `sql_server_endpoints`, `onprem_cidrs` placeholders |
-| DEP-09 | B | Read-only SQL logins | Secret names only. Values entered by a human in F04-S09. |
+| DEP-07 | A+D | SQL Server hosts, ports, on-prem CIDRs. Confirmed inputs: `172.18.1.245`, TCP 1433, `172.18.0.0/22` (Matt Schiefelbein, 2026-12-01). Fixed-port configuration and connectivity not tested | `sql_server_endpoints`, `onprem_cidrs` (offline examples in synth and tests) |
+| DEP-09 | B | Read-only SQL logins | Secret names only. Generated placeholder passwords at deployment; real values entered by a human in F04-S09. |
+| DEP-11 | A | Largest shape and LOB sizes | `geometry_lob_max_kb` (64 KiB example only, not validated) |
 
 Reads the KMS key, the DMS subnets and the DMS security group from the baseline contract (`/mep/baseline/kms/key-arn`, `/mep/baseline/subnets/dms`, `/mep/baseline/sg/dms`, ADR 0002) through the F02-S12 lookup module. It never creates or changes them; unit tests use the stub values.
+
+Other open items. None of them blocks the offline build, and none is resolved by it:
+- The Secrets Manager private-endpoint DNS name comes from F03-S04 (Infrastructure,
+  Uday). It is not yet in the ADR 0002 contract, so publishing it needs an Infrastructure
+  change. An offline fixture is used until then.
+- Baseline KMS key-policy access for DMS and Secrets Manager is unverified. It must be
+  checked before deployment.
+- `dms-vpc-role`, `dms-cloudwatch-logs-role` and `AWSServiceRoleForDMSServerless` (or
+  permission to create it) are account prerequisites. Their existence is unverified.
+- Live TLS and certificate validation for the SQL Server endpoints are pending.
+- The approved table mappings come from F04-S03. Offline fixtures are used until then.
+- Capacity sizing is provisional (2 to 8 DCU per config). The aggregate cost of three
+  configs needs reassessing.
 
 ## Evidence
 
@@ -56,3 +159,4 @@ PR with passing tests and the `cdk-nag` report.
 - 2026-11-19: created
 - 2026-11-19: repo moved to project-mep-AWS-Code (ADR 0002: project infrastructure lives with the project)
 - 2026-11-19: depends on F02-S12 (project CDK app and baseline lookup in Code)
+- 2026-12-01: planning clarification for the F04-S02 analysis questions. Recorded the decisions: three DMS Serverless full-load configs, three sources and three targets sharing one staging bucket (`BucketFolder` `mepwell`, `sdedbprod`, `meps_aries`); imported baseline subnets and security group, with Code creating no network resources; Parquet with SSE-KMS on the baseline key; three secrets with generated placeholder passwords and `SecretsManagerSecretId`/`SecretsManagerAccessRoleArn`; TLS `require` minimum; typed Secrets Manager endpoint override with an offline fixture; account-level DMS role prerequisites; offline mapping fixtures; configurable capacity (2 to 8 DCU provisional), retention and LOB limit. Recorded Matt Schiefelbein's 2026-12-01 confirmation of TCP 1433, host `172.18.1.245` and `172.18.0.0/22` as connection inputs only (not tested). Rewrote criteria 1 to 3. Live dependencies are not resolved. Status stays ready.

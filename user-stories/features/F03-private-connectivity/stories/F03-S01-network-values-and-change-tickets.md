@@ -56,7 +56,7 @@ Confirmed by Matt. Values with a parameter are recorded in `config/parameters.md
 | Routing | static (no BGP ASN needed) | `palo_alto_routing_type` (set) |
 | AWS VPC CIDR | `10.201.0.0/23` | `vpc_cidr` (set) |
 | On-prem SQL subnet | `172.18.0.0/22` | `onprem_cidrs` (set) |
-| SQL Server IP | `172.18.1.245` | `sql_server_endpoints` (still `placeholder`: port pending) |
+| SQL Server IP and port | `172.18.1.245`, TCP 1433 (port confirmed by email, 2026-12-01) | `sql_server_endpoints` (set) |
 | SQL instance | MEPWELL, SDEDBPROD and MEPS_ARIES are on the same SQL instance in the same data center | `sql_server_endpoints` |
 | Tunnel initiation | AWS may initiate the VPN tunnels | none (story note) |
 | Configuration sharing | Matt will create a restricted OneDrive folder for configuration sharing | none (story note) |
@@ -66,8 +66,8 @@ The VPC CIDR `10.201.0.0/23` does not overlap the on-prem subnet `172.18.0.0/22`
 SQL Server IP is inside that subnet.
 
 **Still pending (F03-S01 stays blocked):**
-- The SQL Server TCP port, and whether it is fixed or dynamic. No port is assumed; 1433 is
-  not taken as the default.
+- SQL Server port: Matt Schiefelbein confirmed TCP 1433 by email on 2026-12-01.
+  Fixed-port configuration and connectivity have not been tested.
 - The final agreed IKE/IPsec settings. The settings discussed so far are a draft only.
 - Explicit confirmation that the public IP `64.125.72.210` is statically assigned.
 - The OneDrive folder and its link.
@@ -84,3 +84,4 @@ approved.
 ## Status log
 - 2026-11-19: created
 - 2026-12-01: recorded Matt Schiefelbein's network inputs from the 2026-12-01 call and Teams chat (public IP, model and PAN-OS, static routing, VPC CIDR, on-prem SQL subnet, SQL Server IP and shared instance, AWS-initiated tunnels, OneDrive sharing, expedited change request). SQL port, final IKE/IPsec settings, static-IP confirmation, the OneDrive link and the change window are pending. VPN follow-up set for 2026-12-03, 2 PM Eastern; no invitation or deployment date confirmed. Still blocked.
+- 2026-12-01: Matt Schiefelbein confirmed TCP 1433 by email on 2026-12-01. Fixed-port configuration and connectivity have not been tested. Other items stay pending; still blocked.
