@@ -11,39 +11,59 @@ sow: D2
 due: 2026-11-20
 blocked_by: [DEP-25, DEP-26]
 depends_on_stories: [F02-S02, F02-S03, F02-S04, F02-S07]
-params: [repo_home_url, billing_contact_email, budget_monthly_usd]
-human_gates: [Mitsui authorizes the CodeConnections app on its Git host, billing contact confirms the test alert]
+params: [repo_home_url, billing_contact_email, budget_monthly_usd, github_oidc_issuer_url]
+human_gates: [Venkat provisions the OIDC provider and deployment role through CapNexusDeploymentRole, Mitsui GHE.com administrator configures the protected poc environment, named poc reviewer approves each deployment, billing contact confirms the test alert]
 ---
 
 ## Story
 
-As Venkat (DevOps), I want the pipeline connected to Mitsui's repository and deploying the baseline into the POC account, so that every POC resource comes from code and nothing is clicked in the console.
+As Venkat (DevOps), I want the baseline deployed into the POC account from the Infrastructure repository's `main` branch by a GitHub Actions workflow that assumes an AWS role through OIDC, behind the protected `poc` environment, so that every POC resource comes from code, deployments need a person's approval, and nothing is clicked in the console.
 
 ## Context
 
-F2 criteria 3, 4 and 5. Task list Thu Nov 19 (pipeline skeleton, Budgets alert). The repository is `project-mep-AWS-Infrastructure` on `MEPUSA.ghe.com`: Noah Jackson confirmed on 2026-11-30 that both repositories stay there. Whether the pipeline source can use this GitHub Enterprise host is unverified (see below). The POC account is `166390307071`, reached through `CapNexusDeploymentRole` (RAID D-15). It is also the Identity Center delegated admin account. It is the deployment target for the baseline and the project. Blank Canvas `108953016877` is not used.
+F2 criteria 3, 4 and 5. Task list Thu Nov 19 (pipeline skeleton, Budgets alert). The repository is `project-mep-AWS-Infrastructure` on `MEPUSA.ghe.com`: Noah Jackson confirmed on 2026-11-30 that both repositories stay there. The deployment mechanism is GitHub Actions with OIDC (RAID D-16, decided 2026-12-01, see below). The POC account is `166390307071`, reached through `CapNexusDeploymentRole` (RAID D-15). It is also the Identity Center delegated admin account. It is the deployment target for the baseline and the project. Blank Canvas `108953016877` is not used.
 
-## Source integration and deployment option (planning, 2026-12-01)
+## Deployment decision (RAID D-16, decided 2026-12-01)
 
-**Source compatibility is unverified (RAID I-12).** AWS documents CodeConnections
-support for GitHub Enterprise Cloud with data residency (`*.ghe.com`), but warns that
-not every AWS service that uses CodeConnections supports that provider type yet
+**Decision.** Soma Muniyappa replied on 2026-12-01: "let use GitHub action with OIDC".
+S09 deploys the baseline with a GitHub Actions workflow in
+`MEPUSA/project-mep-AWS-Infrastructure` that runs from `main`, through the protected
+`poc` environment, and assumes an AWS deployment role through OIDC. The workflow stores
+no AWS access keys or secrets.
+
+**What does not change.**
+- The validation CI from F02-S14 (Infrastructure) and F02-S15 (Code) stays as it is:
+  `ci.yml` stays credential-free, and its checker and tests are not changed. The deploy
+  workflow is a separate file (for example `.github/workflows/deploy.yml`). The S14 tests
+  read only `ci.yml`.
+- The existing pipeline code (CDK Pipelines with a CodeConnections source, F02-S02) is
+  not changed by this planning change. S09 no longer depends on deploying it. How the
+  deploy workflow selects the baseline stacks, and whether the CodePipeline stack stays in
+  the app, are decided in S09's implementation plan.
+
+**Source compatibility (RAID I-12) is no longer an S09 blocker.** AWS documents
+CodeConnections support for GitHub Enterprise Cloud with data residency (`*.ghe.com`),
+but warns that not every AWS service that uses CodeConnections supports that provider
+type yet
 ([Create a connection to GitHub Enterprise Cloud with data residency](https://docs.aws.amazon.com/dtconsole/latest/userguide/connections-create-ghec-dr.html)).
-`MEPUSA.ghe.com` is such a host. Whether the existing CodePipeline CodeConnections
-source (F02-S02, and F02-S12 in the Code repository) works with `MEPUSA.ghe.com` in
-us-east-1 is not verified. It is neither confirmed nor ruled out. Confirmation needs
-explicit AWS confirmation or an authorized source-fetch test; that test is not run in
-this planning change. The existing pipeline code stays as it is.
+CodePipeline compatibility with `MEPUSA.ghe.com` stays unverified. It now matters only
+for the Code repository's existing pipeline (F02-S12), tracked in RAID I-12 and I-14.
+S09 needs no CodeConnections approval and no `codeconnections_connection_arn`.
 
-**Proposed option: GitHub Actions OIDC deployment (RAID D-16).** Because the source
-integration is unverified, a GitHub Actions deployment that assumes an AWS role through
-OIDC is proposed. It is an option only. It is not approved, not mandatory and not
-implemented, and the architecture decision belongs to Soma. Proposed trust constraints,
-to be finalized only after verification:
+**Code repository follow-up (RAID I-14), outside S09.** Plan the Code repository's
+delivery separately: either verify its CodePipeline source (I-12) or move it to an
+equivalent GitHub Actions OIDC deployment. Either way, keep the `BaselineReady` behavior:
+before any Code deployment, check that the latest baseline deployment succeeded and that
+the baseline SSM values (`/mep/baseline/*`) are readable. The current gate checks the
+latest baseline *CodePipeline* execution. Once the baseline deploys through GitHub
+Actions, that check has to be redefined against the baseline deployment that actually
+runs.
+
+## OIDC trust constraints (proposed until verified)
 
 | Constraint | Proposed value |
 |---|---|
-| Issuer | `https://token.actions.mepusa.ghe.com` (expected default for the enterprise; to be verified) |
+| Issuer | `https://token.actions.mepusa.ghe.com` (`github_oidc_issuer_url`; expected default for the enterprise; to be verified) |
 | Audience | `sts.amazonaws.com` |
 | Repository | `MEPUSA/project-mep-AWS-Infrastructure` |
 | Ref | `refs/heads/main` |
@@ -75,25 +95,47 @@ an applicable organization resource control policy (RCP) restricts
 `sts:AssumeRoleWithWebIdentity` for this provider, and whether an exception is needed.
 CapNexusDeploymentRole previously needed an RCP exception (reported by Venkat,
 2026-12-01). That is not evidence about OIDC: it is not assumed that OIDC needs an
-exception, or that one is granted.
+exception, or that one is granted. With D-16 decided, this assessment is a prerequisite
+for S09.
 
-**Follow-up outside this story (RAID I-14).** If the deployment architecture changes,
-assess the Code repository's pipeline (F02-S12) separately. Its `BaselineReady` gate
-requires the latest baseline pipeline execution to have succeeded and reads the baseline
-SSM values; the replacement delivery flow must keep equivalent gate behavior. That
-assessment and any rework are not part of S09.
+## Initial provisioning of the OIDC provider and deployment role
 
-Acceptance criterion 1 below is written for the CodeConnections source. It stays as
-written until Soma's decision; if the OIDC option is chosen, the criterion is revised in
-a planning change.
+The workflow cannot assume a role that does not exist yet, so the provider and role are
+created once, before the first workflow run, through access that is already authorized:
+
+1. The IAM OIDC provider and the deployment role are defined in the Infrastructure CDK
+   app as their own stack (for example a GitHub OIDC trust stack). The stack is reviewed
+   in a pull request and passes the F02-S14 validation CI like any other change.
+2. After that pull request is merged, Venkat deploys this one stack from the merged
+   `main` commit into `166390307071`, us-east-1. He uses `CapNexusDeploymentRole`
+   (RAID D-14, D-15), the same authorized access used for the 2026-11-30 CDK bootstrap.
+   This is a human deploy from code, not a console change. Agents never run it.
+3. Venkat records read-only evidence that the provider and role match the template
+   (criterion 3).
+4. The deploy workflow never deploys or changes the trust stack, so it cannot widen its
+   own trust or permissions. Later changes to the trust stack follow steps 1 to 3. The
+   implementation plan confirms this split.
+
+Before step 2 can run:
+- the issuer, `sub` format and any IDs are verified;
+- Mitsui has given its RCP assessment (I-13);
+- Mitsui's SCPs and RCPs allow `CapNexusDeploymentRole` to create the IAM OIDC provider
+  and the role (not verified);
+- the deployment role's permissions are agreed (see below).
+
+**Deployment role permissions (open).** The intended scope is least privilege: the role
+may only assume the CDK bootstrap roles created by the 2026-11-30 bootstrap, and holds no
+other permissions. The exact role names and bootstrap qualifier must be read from the
+`CDKToolkit` stack, not assumed. Any wildcard needs a cdk-nag suppression with a written
+reason (architecture-3).
 
 ## Confirmed facts (recorded 2026-12-01)
 
 - **Repository home.** Noah Jackson confirmed on 2026-11-30 that both existing
   repositories, `project-mep-AWS-Infrastructure` and `project-mep-AWS-Code`, stay on
-  `MEPUSA.ghe.com`. This settles where the code lives. DEP-25 stays open for the
-  pipeline source decision (D-16). If CodePipeline is selected, it also needs source
-  verification (RAID I-12) and Mitsui's CodeConnections connection approval.
+  `MEPUSA.ghe.com`. This settles where the code lives. DEP-25 stays open for Mitsui's
+  GHE.com configuration for OIDC: the protected `poc` environment and the issuer and
+  claim details.
 - **Billing contact.** `IT.Procurement@mitsui-ep.com` (`billing_contact_email`). DEP-26
   stays open: the monthly budget amount is now set (`budget_monthly_usd` = 450, Soma's
   decision on the 2026-12-01 call), but Mitsui's budget approval is not recorded. Mitsui
@@ -115,13 +157,16 @@ a planning change.
 - **F02-S07.** S09 keeps its dependency on F02-S07, which is `blocked` on DEP-02
   (`in-progress`). DEP-02 is not listed in S09's `blocked_by`, but it applies through
   S07: S09 cannot be done until S07 is done or Soma changes the dependency.
-- **Live `cdk diff` (criterion 2).** Agents never run it, and the credential-free GitHub
-  Actions CI (F02-S14, F02-S15) is built to reject it. With the current design, Venkat
-  runs it by hand with deployment credentials for account `166390307071` after the
-  pipeline run, and saves the output as evidence. If Soma selects the OIDC option
-  (D-16), a job in an approved deployment workflow, in the protected `poc` environment,
-  may run it instead. That workflow does not exist yet.
-- **KMS check helper (criterion 3).** S09 changes `project-mep-AWS-Infrastructure`, so the
+- **Harness steering (RAID I-15).** The frozen steering files say deployment goes through
+  the CDK Pipelines pipeline (`.kiro/steering/infra.md` commands_scripts-2, and
+  `engineering-standards.md`). D-16 replaces that for the baseline with a GitHub Actions
+  workflow that runs `cdk deploy` behind the protected `poc` environment. A human harness
+  change must update the steering before S09 is implemented. Agents may not edit `.kiro/`.
+- **Live `cdk diff` (criterion 4).** Agents never run it, and the credential-free GitHub
+  Actions CI (F02-S14, F02-S15) is built to reject it. After a deployment it is run by a
+  job in the approved deploy workflow in the protected `poc` environment, or by Venkat
+  with deployment credentials. The output is saved as evidence.
+- **KMS check helper (criterion 6).** S09 changes `project-mep-AWS-Infrastructure`, so the
   helper follows that repository's standards, not the planning repository's Bash
   checkers. It is TypeScript at `scripts/check-kms-usage.ts`, with the story header
   comment and the structured JSON logger. It makes read-only AWS calls, exits non-zero
@@ -132,9 +177,8 @@ a planning change.
   (commands_scripts-1), and the `scripts` section of `package.json` is protected by the
   validator. Adding it needs a human-unlocked harness change (open decision). Venkat
   runs the helper against the account; agents and CI do not.
-- **`codeconnections_connection_arn`.** Needed only if Soma keeps the CodePipeline source
-  (D-16). It is not added to `params`; if CodePipeline is selected, it becomes a required
-  parameter of this story.
+- **`codeconnections_connection_arn`.** Not used by S09 (D-16). It stays in
+  `config/parameters.md` for the existing F02-S12 Code pipeline (I-12, I-14).
 - **Baseline contract (F02-S13).** S13 publishes the `/mep/baseline/*` SSM parameters and
   depends on F02-S03, F03-S02 and F03-S04. It is `ready` in this checkout; completion
   and deployment evidence are not recorded. S09 deploys the KMS, logging and budget
@@ -143,26 +187,33 @@ a planning change.
   the network stories, and F03-S05 already depends on S09. ADR 0002 ("Order") requires
   Infrastructure to deploy before Code. The contract is therefore published by deploying
   S13 through the baseline delivery flow after S09 has established it, and before the
-  first Code deployment. The Code pipeline's `BaselineReady` gate enforces this at deploy
-  time by reading the parameters (RAID I-14).
+  first Code deployment. The Code repository's replacement for the `BaselineReady` gate
+  must enforce this at deploy time by reading the parameters (RAID I-14).
 
 ## Acceptance criteria
 
-1. Given Mitsui's repository, when the CodeConnections connection is created and authorized, then its status is AVAILABLE and a push to the main branch starts the pipeline.
-   - verify: `aws codeconnections get-connection` shows `AVAILABLE`, and the pipeline execution history shows a run for the pushed commit.
-   - gate: a Mitsui Git administrator authorizes the connection app.
-2. Given the bootstrapped POC account, when the pipeline runs, then the baseline stacks (KMS, logging, budget) deploy with no manual step, and a second run makes no changes.
-   - verify: `cdk diff` against the POC account shows no difference after the run. Run by Venkat with deployment credentials, or by an approved deployment workflow if D-16 selects one; never by an agent or the credential-free CI.
-3. Given the deployed key, when Secrets Manager and log groups in the account are listed, then each uses the customer-managed key.
+1. Given the OIDC trust stack in the Infrastructure CDK app, when it is synthesized, then it defines one IAM OIDC provider for the verified issuer (`github_oidc_issuer_url`) with client ID `sts.amazonaws.com`, and one deployment role whose trust policy allows only `sts:AssumeRoleWithWebIdentity` from that provider, with `aud` = `sts.amazonaws.com` and the verified repository, `refs/heads/main` and `poc` environment conditions.
+   - verify: CDK assertion tests (`Template.fromStack`) check the provider URL and client ID and every trust condition. Negative assertions reject a missing or wildcard repository, ref or environment condition, any other repository, and a `sub` value built by concatenating branch and environment.
+2. Given the deployment role, when its permissions are synthesized, then it can only assume the CDK bootstrap roles of the 2026-11-30 bootstrap and holds no other permissions, and no IAM user or access key is created.
+   - verify: CDK assertion tests on the role policy and a resource count of zero for IAM users and access keys; cdk-nag shows no unsuppressed findings.
+3. Given the reviewed trust stack, when Venkat provisions it once from the merged `main` commit, then the provider and role in `166390307071` match the synthesized template.
+   - verify: read-only `aws iam get-open-id-connect-provider` and `aws iam get-role` output saved as evidence.
+   - gate: Venkat provisions the stack through `CapNexusDeploymentRole`. Agents never deploy it.
+4. Given a push to `main` in `MEPUSA/project-mep-AWS-Infrastructure`, when the deploy workflow runs, then its deploy job runs in the protected `poc` environment, waits for a required reviewer, assumes the deployment role through OIDC with no stored AWS keys or secrets, and deploys the baseline stacks (KMS, logging, budget) to `166390307071`, us-east-1, with no manual step other than the approval. A second run for the same commit makes no changes.
+   - verify: the workflow run link shows the approval and a successful deploy for the pushed commit, and `cdk diff` against the POC account shows no difference after the run. `cdk diff` is run by the approved deploy workflow job or by Venkat, never by an agent or the credential-free CI.
+   - gate: a Mitsui GHE.com administrator configures the `poc` environment (deployment branches limited to `main`, required reviewers named), and a named `poc` reviewer approves the deployment.
+5. Given a workflow run from another branch, from a pull request, or from a job without the `poc` environment, when it requests the deployment role, then the role cannot be assumed.
+   - verify: the trust-policy assertion tests in criterion 1, plus evidence of the `poc` environment protection settings (deployment branches limited to `main`, required reviewers). A live negative test is run only if it is authorized.
+6. Given the deployed key, when Secrets Manager and log groups in the account are listed, then each uses the customer-managed key.
    - verify: the TypeScript helper `scripts/check-kms-usage.ts` (Infrastructure repository) exits 0 and writes its dated JSON evidence to `evidence/F02/pipeline/`. Helper is created by this story.
-4. Given the deployed budget, when a test notification is sent, then the billing contact receives it.
+7. Given the deployed budget, when a test notification is sent, then the billing contact receives it.
    - gate: the billing contact confirms receipt. Screenshot or reply saved as evidence.
 
 ## Dependencies
 
 | ID | Type | What the story needs | Placeholder used until resolved |
 |---|---|---|---|
-| DEP-25 | A+D | Repository home and, only if CodePipeline is selected (D-16), CodeConnections connection approval. Repository home confirmed (`MEPUSA.ghe.com`, Noah Jackson, 2026-11-30); pipeline source decision still open | `repo_home_url` (set); `codeconnections_connection_arn` only if CodePipeline is selected |
+| DEP-25 | A+D | Repository home (confirmed: `MEPUSA.ghe.com`, Noah Jackson, 2026-11-30) and Mitsui's GHE.com configuration for OIDC: the protected `poc` environment with its reviewers, and confirmation of the issuer, `sub` format and any IDs. No CodeConnections approval is needed for S09 | `repo_home_url` (set), `github_oidc_issuer_url` |
 | DEP-26 | C+A | Budget approval, amount and billing contact. Billing contact set; monthly amount set (450 USD, Soma, 2026-12-01 call); Mitsui budget approval and budget-deny SCP attachments and thresholds unanswered | `budget_monthly_usd` (set), `billing_contact_email` (set) |
 | DEP-02 (through F02-S07) | D+B | F02-S07 done | none |
 
@@ -171,13 +222,20 @@ DEP-29), tracked in the RAID log:
 
 | RAID | Type | What the story needs | Status |
 |---|---|---|---|
-| I-12 | C+D | Only if CodePipeline is selected (D-16): confirmation that the CodePipeline CodeConnections source works with `MEPUSA.ghe.com` in us-east-1, through explicit AWS confirmation or an authorized source-fetch test. RAID I-12 also stays open separately for the existing Code pipeline (F02-S12) | open |
-| I-13 | C | Mitsui's RCP assessment for `sts:AssumeRoleWithWebIdentity` with the GitHub Actions OIDC provider, and whether an exception is needed (only if the OIDC option is chosen) | open |
-| D-16 | E | Soma's decision on the deployment option: existing CodePipeline source or GitHub Actions OIDC | open |
+| I-13 | C | Mitsui's RCP assessment for `sts:AssumeRoleWithWebIdentity` with the GitHub Actions OIDC provider, and whether an exception is needed | open |
+| I-15 | E | Human harness change so the steering allows the GitHub Actions OIDC deploy workflow | open |
+| D-16 | E | Deployment option: GitHub Actions with OIDC (Soma Muniyappa, 2026-12-01) | closed |
+
+Not S09 blockers: I-12 (CodePipeline source compatibility, now only for the Code
+pipeline) and I-14 (Code repository delivery follow-up).
+
+Other open prerequisites: the deployment role's permissions (exact bootstrap role names
+and qualifier); whether Mitsui's SCPs and RCPs allow the provider and role to be created;
+the KMS helper's protected npm-script change; rescheduling.
 
 ## Evidence
 
-Pipeline run link, `cdk diff` output, KMS check output and the budget alert confirmation, in `evidence/F02/pipeline/`.
+Workflow run link with the `poc` approval, `cdk diff` output, the provider and role read-back, KMS check output and the budget alert confirmation, in `evidence/F02/pipeline/`.
 That directory is in `project-mep-AWS-Infrastructure`, the repository this story changes, following F02-S05's `evidence/F02/teardown/`.
 
 ## Status log
@@ -187,3 +245,4 @@ That directory is in `project-mep-AWS-Infrastructure`, the repository this story
 - 2026-12-01: recorded that CodePipeline source compatibility with `MEPUSA.ghe.com` is unverified (RAID I-12), the proposed GitHub Actions OIDC option and its trust constraints pending Soma's decision (RAID D-16), the open Mitsui RCP assessment (RAID I-13) and the F02-S12 follow-up (RAID I-14). No OIDC, deployment or source-fetch verification has been done.
 - 2026-12-01: recorded Noah Jackson's 2026-11-30 repository-home confirmation, the billing contact, the 2026-11-30 CDK bootstrap (bootstrap only) and the cost-center tag status, and verified the documented GHE.com STS condition keys. Added planning clarifications for S07, live `cdk diff`, the KMS helper, the conditional connection ARN and the S13 contract. Needs rescheduling; no new due date agreed. Still blocked.
 - 2026-12-01: recorded Soma's decisions from the 2026-12-01 call: monthly budget amount 450 USD (`budget_monthly_usd` set) and `mep-wda-poc` confirmed as the project tag (not a formal Mitsui accounting code). DEP-26 stays open for Mitsui's budget approval and the budget-deny SCP answers. D-16 is still pending; S09 is still blocked.
+- 2026-12-01: D-16 decided: Soma Muniyappa replied "let use GitHub action with OIDC". Rewrote the story, criteria and human gates for a GitHub Actions OIDC deployment from Infrastructure `main` through the protected `poc` environment, and documented how Venkat provisions the OIDC provider and deployment role through `CapNexusDeploymentRole`. Removed CodeConnections approval, `codeconnections_connection_arn` and I-12 as S09 blockers; I-12 and I-14 stay open for the Code pipeline. Issuer and claims, role permissions, the RCP assessment (I-13), the steering change (I-15), F02-S07, DEP-25, DEP-26 and rescheduling stay open. S09 is still blocked.
