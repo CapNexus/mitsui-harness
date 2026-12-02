@@ -6,7 +6,7 @@ tier: build
 executor: agent
 owner: Venkat
 repo: project-mep-AWS-Code
-status: ready
+status: done
 sow: D3
 due: 2026-11-24
 blocked_by: []
@@ -191,3 +191,4 @@ PR with passing tests and the `cdk-nag` report.
 - 2026-11-19: depends on F02-S12 (project CDK app and baseline lookup in Code)
 - 2026-12-01: planning clarification for the F04-S02 analysis questions. Recorded the decisions: three DMS Serverless full-load configs, three sources and three targets sharing one staging bucket (`BucketFolder` `mepwell`, `sdedbprod`, `meps_aries`); imported baseline subnets and security group, with Code creating no network resources; Parquet with SSE-KMS on the baseline key; three secrets with generated placeholder passwords and `SecretsManagerSecretId`/`SecretsManagerAccessRoleArn`; TLS `require` minimum; typed Secrets Manager endpoint override with an offline fixture; account-level DMS role prerequisites; offline mapping fixtures; configurable capacity (2 to 8 DCU provisional), retention and LOB limit. Recorded Matt Schiefelbein's 2026-12-01 confirmation of TCP 1433, host `172.18.1.245` and `172.18.0.0/22` as connection inputs only (not tested). Rewrote criteria 1 to 3. Live dependencies are not resolved. Status stays ready.
 - 2026-12-01: implementation preparation after PR #27. Corrected DEP-11 to type E (SDEDBPROD approach and owner, open); the offline build uses inert mapping fixtures and selects no GIS approach. Registered the typed config names `dms_min_capacity_dcu`, `dms_max_capacity_dcu`, `staging_retention_days`, `dms_source_ssl_mode` and `secrets_manager_endpoint_override`, with offline examples that are not approved live settings. Required `secretsManagerEndpointOverride` through `CfnEndpoint.extraConnectionAttributes`. Recorded the cdk-nag exception rules. TCP 1433 stays confirmed but untested; live IAM, KMS, credentials and endpoint prerequisites stay unverified. Status stays ready.
+- 2026-12-02: done. Soma approved and squash-merged [Code PR #3](https://mepusa.ghe.com/MEPUSA/project-mep-AWS-Code/pull/3) as `c1adce0`. Hosted CI passed on the PR. One AC1 test assertion (expected folder order) was corrected before merge and disclosed in the PR. Live deployment and replication are pending.
