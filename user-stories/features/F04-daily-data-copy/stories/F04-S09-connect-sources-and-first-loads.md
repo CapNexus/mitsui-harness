@@ -33,7 +33,7 @@ This story swaps the placeholders for the real values: `sql_server_endpoints`, t
 2. Given the DMS login, when the DBAs run the Appendix A2 check, then `IS_SRVROLEMEMBER('sysadmin', 'dms_wda_ro')` returns 0 and the login has only `db_datareader`, `VIEW DATABASE STATE` and `VIEW DEFINITION` in each database.
    - gate: DBA sends the query output, saved as evidence.
 3. Given the signed approved list, when the first full loads run, then MEPWELL and MEPS_ARIES load, and the S3 Tables namespace contains exactly the approved tables and the name map.
-   - verify: `make check-approved-only` compares S3 Tables with `config/approved-tables.yaml` and exits 0.
+   - verify: `make check-approved-only` compares S3 Tables with `config/approved-tables.yaml` and exits 0. This story builds the check in `project-mep-AWS-Code`. From the start it computes the expected table names per `sdedbprod_mode` and applies the F04-S03 view renames (`_evw` stripped, lowercase), and it compares table names only. F04-S10 criterion 4 reuses it for SDEDBPROD.
 4. Given the first loads, when the row-count check runs, then source and target counts match for every loaded table.
    - verify: `wda_meta.load_runs` shows status `ok` for every table of the run.
 5. Given the data copy leaves Mitsui's data center, when the first load is started, then InfoSec's written approval of the data copy is on file.
@@ -56,3 +56,4 @@ This story swaps the placeholders for the real values: `sql_server_endpoints`, t
 
 - 2026-11-19: created
 - 2026-11-19: repo moved to project-mep-AWS-Code (ADR 0002: project infrastructure lives with the project)
+- 2026-12-02: criterion 3 (Venkat): this story builds `make check-approved-only`, covering `sdedbprod_mode` and the F04-S03 view renames from the start, table names only. F04-S10 criterion 4 reuses it. Status stays blocked.
