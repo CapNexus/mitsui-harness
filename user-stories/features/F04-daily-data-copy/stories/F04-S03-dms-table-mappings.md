@@ -44,9 +44,9 @@ Naming:
 - A selected `_evw` view gets exactly one table-level `rename` transformation whose value is the final lowercase target name without `_evw` (`GIS.WellSurfaceFC_evw` lands as `gis.wellsurfacefc`). There is no `remove-suffix` rule and no separate table-level `convert-lowercase` rule for that view.
 - If two selected objects resolve to the same target name, the generator fails and names both.
 
-Flagged objects. Each flagged object produces one warn log event, and appears in a flagged list (object and reason) in the generator output. The object is left out and the generator exits 0. Two cases are flagged:
-- an SDEDBPROD object excluded in `evw_views` mode, as above;
-- a selected name containing `_` that would also match, under the DMS wildcard rules, a row in the list that is not selected, in the same database and schema. Both names are flagged.
+Flagged objects. Each flagged object produces one warn log event, and appears in a flagged list (object and reason) in the generator output. The generator exits 0. Two cases are flagged:
+- an SDEDBPROD object excluded in `evw_views` mode, as above. The object is left out.
+- a selected name containing `_` that would also match, under the DMS wildcard rules, a row in the list that is not selected, in the same database and schema. The warning reports both names. The approved object stays selected, and the unselected object gets no rule of its own.
 
 DMS treats `_` in a selection rule as a single-character wildcard, and offers an escape character only for Oracle endpoints (AWS DMS User Guide, "Wildcards in table mapping"). An exact name with `_` can therefore also match other source objects at runtime: `Lease_Boundary` also matches `Lease1Boundary`. The generator's warning covers only rows in the list. F04-S10 criterion 4 stays the runtime control.
 
@@ -88,8 +88,8 @@ Out of scope: wiring the generated mapping files into the F04-S02 stack. That be
     - verify: unit test with the example list in all three modes. This proves only what the generated rules name. DMS matches `_` as a single-character wildcard, so the selection rule `GIS.Lease_Boundary` can still load `GIS.Lease1Boundary` at runtime. F04-S10 criterion 4 checks the loaded tables.
 11. Given the example list in `compress_state0` or `evw_views` mode, when the generator runs, then `GIS.Lease_Boundary` and `GIS.Lease1Boundary` are both in the flagged list with one warn log event each, and the generator exits 0.
     - verify: unit test.
-12. Given SDEDBPROD rows with `versioning` missing, `versioned`, `unversioned` or `unknown`, and a view row spelled `_EVW`, when the generator runs, then a missing value is treated as `unknown`, the suffix is detected case-insensitively, and every selection and rename rule writes the source names exactly as they are in the list.
-    - verify: unit test.
+12. Given SDEDBPROD rows with `versioning` missing, `versioned`, `unversioned` or `unknown`, and a view row spelled `_EVW`, when the generator runs, then a missing value is treated as `unknown`, the suffix is detected case-insensitively, and every selection and rename rule writes the source names exactly as they are in the list. Given a row with an explicitly invalid `versioning` value (for example `versioning: maybe`), when the generator runs, then it exits non-zero and the error names the row and the value.
+    - verify: unit test, including the invalid-value case.
 
 ## Dependencies
 
@@ -108,3 +108,4 @@ PR with passing unit tests and a generated mapping for the sandbox list.
 - 2026-11-19: repo moved to project-mep-AWS-Code (ADR 0002: project infrastructure lives with the project)
 - 2026-12-02: SDEDBPROD selection and naming rules confirmed by Venkat. Recorded per-mode selection, unchanged MEPWELL and MEPS_ARIES, one table-level rename for selected views, failure on target-name collisions, exact names with object-scoped lowercase rules, the DMS `_` wildcard limitation, and the example list. Amended criterion 2, rewrote criterion 3, added criteria 5 to 10. Open questions Q1 to Q8 stay open. Status stays ready.
 - 2026-12-02: Venkat answered Q1 to Q8. Recorded the optional SDEDBPROD `versioning` field (missing means `unknown`), approved `_evw` rows as confirmed versioned, view names only from approved rows with `table-type: view`, `column-name: "%"` allowed when schema and table are exact, flagged objects (warn event and flagged list, exit 0), `_` wildcard warnings, case-insensitive `_evw` detection with exact names, `replication.ts` unchanged, and stack wiring left to a later story. Amended criteria 1, 5, 6 and 9, added criteria 11 and 12, removed the open questions. Status stays ready.
+- 2026-12-02: Venkat confirmed that in `evw_views` a versioned base table with no approved `_evw` row is skipped and flagged, and that `compress_state0` selects the approved base table. Clarified that a `_` wildcard warning reports both names, keeps the approved object selected and gives the unselected object no rule. Criterion 12 now requires an invalid `versioning` value to fail the generator, naming the row and value. Status stays ready.
