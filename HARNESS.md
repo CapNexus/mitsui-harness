@@ -61,6 +61,11 @@ uv run --with-requirements harness/drivers/requirements.txt python harness/run_s
 format, lint, typecheck, test (Jest, 80% coverage), build (`cdk synth` with all AWS
 credentials removed: synth is local, for unit tests). The planning repo runs protected,
 freeze, `user-stories/scripts/check-*.sh` and `user-stories/scripts/tests/*.sh`.
+Resource limits: Jest runs with `--maxWorkers=${JEST_MAX_WORKERS:-2}`; `npm ci` is skipped
+when `node_modules` was installed from the same package.json, lockfile and Node version
+(the final `validate` step always reinstalls); `red` runs once, only the new test files
+(`VALIDATE_ONLY_TESTS`); the validator and Kiro run below normal priority
+(`HARNESS_LOW_PRIORITY=0` turns that off).
 
 **Steering added for this project:** `project-context.md` (repo routing, the ADR / knowledge /
 task-list sources, dependencies and gates, freezes, planning-repo rules) and

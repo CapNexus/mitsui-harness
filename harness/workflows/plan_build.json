@@ -68,7 +68,7 @@
       "prompt": null,
       "prompt_map": null,
       "agent": null,
-      "check": "the new tests fail twice, and are skipped for classifications with tdd false"
+      "check": "the new tests fail (one run of only the new test files), and are skipped for classifications with tdd false"
     },
     {
       "name": "implement",

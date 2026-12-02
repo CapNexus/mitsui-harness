@@ -225,6 +225,29 @@ class _AEWClient(Client):
         raise acp.RequestError.method_not_found("fs/write_text_file")
 
 
+def _lower_priority(pid: Optional[int]) -> None:
+    """Put the Kiro process below normal priority. The processes it starts later (the agent's
+    own `npm test`, `cdk synth`) inherit it, so they cannot freeze the desktop.
+    HARNESS_LOW_PRIORITY=0 turns it off. Best effort: a failure only logs."""
+    if not pid or os.getenv("HARNESS_LOW_PRIORITY", "1").lower() in ("0", "false", "no"):
+        return
+    try:
+        if os.name == "nt":
+            import ctypes
+
+            kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+            handle = kernel32.OpenProcess(0x0200, False, pid)   # PROCESS_SET_INFORMATION
+            if handle:
+                try:
+                    kernel32.SetPriorityClass(handle, 0x4000)   # BELOW_NORMAL_PRIORITY_CLASS
+                finally:
+                    kernel32.CloseHandle(handle)
+        else:
+            os.setpriority(os.PRIO_PROCESS, pid, 10)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("could not lower the priority of kiro-cli (pid %s): %s", pid, e)
+
+
 def _usage_to_dict(usage: Any) -> dict:
     """Normalize a Usage/UsageUpdate model into a flat token/cost dict."""
     if usage is None:
@@ -341,6 +364,7 @@ class KiroACPClient:
             self._client, KIRO_CLI_PATH, *args, env=env, cwd=self._cwd
         )
         self._conn, self._proc = await self._ctx.__aenter__()
+        _lower_priority(getattr(self._proc, "pid", None))
 
         caps = ClientCapabilities(
             fs=FileSystemCapabilities(read_text_file=False, write_text_file=False),
