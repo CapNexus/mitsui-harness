@@ -6,7 +6,7 @@ tier: build
 executor: agent
 owner: Venkat
 repo: project-mep-AWS-Infrastructure
-status: ready
+status: done
 sow: D2
 due: 2026-11-24
 blocked_by: []
@@ -60,3 +60,4 @@ The PR in `project-mep-AWS-Infrastructure`, its passing assertion test, and the 
 
 - 2026-11-19: created (ADR 0002 purpose split: baseline contract)
 - 2026-12-02: planning clarification added (Decisions section: eight entries, pending identity values, fixture check, placement); status stays ready
+- 2026-12-02: done (approved in Studio)
