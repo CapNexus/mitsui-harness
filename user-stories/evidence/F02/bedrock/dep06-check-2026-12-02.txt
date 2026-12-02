@@ -1,0 +1,35 @@
+DEP-06 Bedrock Claude check from the POC account. Read-only, plus one 10-token Converse call.
+Run by:   Soma Muniyappa, AWS CloudShell, 2026-12-02 21:30:58 UTC (raw file dep06-f0207-20261202T213057Z.txt)
+Account:  166390307071, role CapNexusDeploymentRole (session name omitted), us-east-1
+
+Models (list-foundation-models --by-provider anthropic)
+  ACTIVE: claude-sonnet-5-5, claude-sonnet-5, claude-sonnet-4-6, claude-opus-5-5, claude-opus-5,
+          claude-opus-4-8, claude-opus-4-7, claude-opus-4-6-v1, claude-opus-4-5-20251101-v1:0,
+          claude-haiku-5-5, claude-haiku-4-5-20251001-v1:0, claude-fable-5-2, claude-fable-5-1, claude-fable-5
+  LEGACY: claude-sonnet-4-5-20250929-v1:0, claude-opus-4-1-20250805-v1:0
+  All are INFERENCE_PROFILE only; the US profile (us.anthropic.*) is ACTIVE for each.
+
+Access (get-foundation-model-availability), every US Claude profile's model:
+  authorizationStatus AUTHORIZED, agreement NOT_AVAILABLE, entitlement AVAILABLE, region AVAILABLE
+
+Smoke call (bedrock-runtime converse, us.anthropic.claude-sonnet-5-5, maxTokens 10): FAIL
+  AccessDeniedException: "Your account is currently being verified. Verification normally takes
+  less than 2 hours. ... If you are still receiving this message after more than 2 hours, please
+  let us know by writing to aws-verification@amazon.com."
+
+Quotas (service-quotas, bedrock, Sonnet; value, adjustable, name)
+  0        true   Cross-region model inference tokens per minute for Anthropic Claude Sonnet 5.5
+  0        true   Cross-region model inference tokens per minute for Anthropic Claude Sonnet 5
+  0        true   Global cross-region model inference tokens per minute for Anthropic Claude Sonnet 5.5
+  0        true   Global cross-region model inference tokens per minute for Anthropic Claude Sonnet 5
+  6000000  true   Cross-region model inference tokens per minute for Anthropic Claude Sonnet 4.6
+  10       true   Cross-region model inference requests per minute for Anthropic Claude Sonnet 4.6
+  6000000  true   Global cross-region model inference tokens per minute for Anthropic Claude Sonnet 4.6
+  50       true   Global cross-region model inference requests per minute for Anthropic Claude Sonnet 4.6
+  5000000  true   Cross-region model inference tokens per minute for Anthropic Claude Sonnet 4.5 V1 (LEGACY model)
+  50       true   Cross-region model inference requests per minute for Anthropic Claude Sonnet 4.5 V1 (LEGACY model)
+  3000000 / 300000  true  [bedrock-mantle endpoint] input / output tokens per minute for Claude Sonnet 5
+  No requests-per-minute quota is listed for Sonnet 5 or 5.5.
+
+Result: model access is granted. Invocation is blocked by the account verification hold (RAID I-16),
+and the US cross-region token quota for Sonnet 5 and 5.5 is 0, so a quota increase is needed first.

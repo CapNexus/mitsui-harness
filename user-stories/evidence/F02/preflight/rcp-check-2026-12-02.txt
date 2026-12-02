@@ -1,0 +1,32 @@
+RCP assessment for GitHub OIDC (RAID I-13). Read-only Organizations calls; nothing was changed.
+
+Run by:   Soma Muniyappa, AWS CloudShell, 2026-12-02 20:45:32 UTC (raw file rcp-check-20261202T204532Z.txt)
+Account:  166390307071 (POC account), role CapNexusDeploymentRole (session name omitted)
+Org:      o-v8k58nszsp, management account 463768556578, feature set ALL
+Root:     r-v5jg, RESOURCE_CONTROL_POLICY ENABLED, SERVICE_CONTROL_POLICY ENABLED
+Path:     166390307071 -> r-v5jg (account sits directly under the root)
+
+RCPs attached
+- 166390307071: p-RCPFullAWSAccess (AWS managed, allows all)
+- r-v5jg:       p-RCPFullAWSAccess (AWS managed, allows all)
+- r-v5jg:       p-02cetnk7gq ManagedAccountResourceControlPolicy (custom), two statements:
+
+  DenyAnyoneOutsideMyOrgAndAWS: Deny sts:*, s3:*, kms:*, logs:*, secretsmanager:* and others, Principal *, Resource *, when ALL of
+    StringNotEqualsIfExists aws:PrincipalOrgID != ${aws:ResourceOrgID}
+    Null aws:PrincipalARN = false                     (caller has an AWS principal ARN)
+    BoolIfExists aws:PrincipalIsAWSService = false
+    ArnNotLike aws:PrincipalArn arn:aws:iam::957378768439:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_MitsuiCrossAccount_*
+
+  DenyAWSWhenItsNotMyOrgsSourceAccount: Deny the same actions when
+    Null aws:SourceAccount = false and aws:SourceOrgID != ${aws:ResourceOrgID}
+
+Assessment (Soma Muniyappa / CapNexus, 2026-12-02)
+- sts:AssumeRoleWithWebIdentity from GitHub Actions is an unsigned call authenticated by the OIDC
+  token, so aws:PrincipalArn is not in the request context. The Null condition of the first
+  statement is not met, so it does not apply. aws:SourceAccount is not present, so the second
+  statement does not apply. No RCP exception is needed for the OIDC provider.
+- After sign-in, the role session is a principal in o-v8k58nszsp, so its S3, KMS, Logs and STS
+  calls pass both statements.
+- Confirmed in practice by the first GitHub Actions OIDC run (F02-S09).
+- Side effect to remember: signed calls from principals outside o-v8k58nszsp (for example a
+  CapNexus-owned AWS account) to S3, KMS, Logs, Secrets Manager or STS in these accounts are denied.

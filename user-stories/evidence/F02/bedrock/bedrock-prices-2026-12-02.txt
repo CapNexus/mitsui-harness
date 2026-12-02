@@ -1,0 +1,22 @@
+Bedrock on-demand prices for Claude in us-east-1, from the AWS Price List API (read-only).
+Run by:   Soma Muniyappa, AWS CloudShell, 2026-12-02 21:51:33 UTC (raw file bedrock-prices-20261202T215133Z.txt)
+Source:   aws pricing get-products --service-code AmazonBedrockFoundationModels, regionCode us-east-1
+Billing:  every row is "AWS Marketplace software usage" (Claude on Bedrock is billed through AWS Marketplace)
+
+Profile naming in the price list
+- "Standard, Global" = global cross-Region inference profile (routes outside the US)
+- "Standard" / "Regional CRIS" = US geographic cross-Region profile (us.anthropic.*), 10% above Global
+The POC is US-only, so the US profile prices apply.
+
+USD per 1M tokens, US profile (Global in brackets)
+Model             Input            Output            Cache read        Cache write 5 min   Cache write 1 h
+Claude Fable 5.2  8.80  (8.00)     44.00 (40.00)     0.22  (0.20)      11.00  (10.00)      17.60 (16.00)
+Claude Opus 5.5   4.40  (4.00)     22.00 (20.00)     0.22  (0.20)      5.50   (5.00)       8.80  (8.00)
+Claude Sonnet 5.5 2.20  (2.00)     11.00 (10.00)     0.11  (0.10)      2.75   (2.50)       4.40  (4.00)
+Claude Haiku 5.5  0.11  (0.10)     0.55  (0.50)      0.011 (0.01)      0.1375 (0.125)      0.22  (0.20)
+                  long context: input 0.55 (0.50), output 2.75 (2.50)
+Claude Sonnet 4.6 3.30  (3.00)     16.50 (15.00)     0.33  (0.30)      4.125  (3.75)       6.60  (6.00)
+                  batch: input 1.65 (1.50), output 8.25 (7.50); reserved-throughput rows also listed
+
+Note: the cost estimate (adr/WDA-POC-AWS-Run-Cost-Estimate.md) used 3.30 / 16.50, which is the
+Claude Sonnet 4.6 US-profile price.

@@ -63,7 +63,7 @@ runs.
 
 | Constraint | Proposed value |
 |---|---|
-| Issuer | `https://token.actions.mepusa.ghe.com` (`github_oidc_issuer_url`; expected default for the enterprise; to be verified) |
+| Issuer | `https://token.actions.mepusa.ghe.com` (`github_oidc_issuer_url`; verified 2026-12-02, see below) |
 | Audience | `sts.amazonaws.com` |
 | Repository | `MEPUSA/project-mep-AWS-Infrastructure` |
 | Ref | `refs/heads/main` |
@@ -83,14 +83,35 @@ as String keys for `sts:AssumeRoleWithWebIdentity`. The same list also has
 `repository_id`, `repository_owner_id`, `enterprise_id`, `actor`, `actor_id`,
 `job_workflow_ref` and `workflow`.
 
-What is not verified: that Mitsui's enterprise uses the default issuer
+Verified 2026-12-02 (Soma Muniyappa; read-only `gh api` on `mepusa.ghe.com` and the public
+OIDC discovery document):
+- Issuer: the discovery document at `https://token.actions.mepusa.ghe.com/.well-known/openid-configuration`
+  returns `issuer` `https://token.actions.mepusa.ghe.com`, so `${Domain}` is `mepusa`.
+- `sub` format: `repos/MEPUSA/project-mep-AWS-Infrastructure/actions/oidc/customization/sub` returns
+  `use_default: true`, `use_immutable_subject: true`, `sub_claim_prefix`
+  `repo:MEPUSA@400671/project-mep-AWS-Infrastructure@4001426`. The IDs match the repository API
+  (`repository_id` 4001426, `repository_owner_id` 400671). A trust condition on
+  `repo:MEPUSA/project-mep-AWS-Infrastructure:...` (without IDs) would never match.
+- The discovery document lists the `repository_id`, `repository_owner_id`, `environment` and `ref`
+  claims. The exact `sub` string a `poc` job receives is still confirmed from a real token
+  before the trust policy is final (rule above: do not build it by concatenation).
+- The repository has no environments yet. CapNexus has write, not admin, so a Mitsui
+  repository admin creates `poc` (DEP-25). `main` has no branch protection or ruleset (Soma
+  Muniyappa, 2026-12-02), so a direct push to `main` could be deployed. Requested from Mitsui with `poc`.
+
+Before 2026-12-02 the following was not verified: that Mitsui's enterprise uses the default issuer
 `https://token.actions.mepusa.ghe.com` (so that `${Domain}` is `mepusa`), the actual `sub`
 format, the repository and owner IDs, and whether the `poc` environment and its
 protection rules exist. These come from Mitsui's GHE.com configuration and must be
 checked there. See also the
 [GitHub OIDC reference](https://docs.github.com/en/enterprise-cloud@latest/actions/reference/security/oidc).
 
-**Open OIDC dependency: Mitsui RCP assessment (RAID I-13).** Mitsui must confirm whether
+**RCP assessment (RAID I-13): closed 2026-12-02.** Soma read the RCPs on the account path (read-only `organizations` calls,
+`evidence/F02/preflight/rcp-check-2026-12-02.txt`). The only custom RCP, `p-02cetnk7gq` at the root, denies `sts:*` only for
+callers with an `aws:PrincipalArn` outside the organization or with an outside `aws:SourceAccount`. `AssumeRoleWithWebIdentity`
+is unsigned and carries neither key, so no exception is needed. The first OIDC run confirms it. The original text follows.
+
+Original: **Open OIDC dependency: Mitsui RCP assessment (RAID I-13).** Mitsui must confirm whether
 an applicable organization resource control policy (RCP) restricts
 `sts:AssumeRoleWithWebIdentity` for this provider, and whether an exception is needed.
 CapNexusDeploymentRole previously needed an RCP exception (reported by Venkat,
@@ -122,7 +143,7 @@ created once, before the first workflow run, through access that is already auth
 
 Before step 2 can run:
 - the issuer, `sub` format and any IDs are verified;
-- Mitsui has given its RCP assessment (I-13);
+- ~~Mitsui has given its RCP assessment (I-13);~~ done 2026-12-02 (see above);
 - Mitsui's SCPs and RCPs allow `CapNexusDeploymentRole` to create the IAM OIDC provider
   and the role (not verified);
 - the complete permission chain below is reviewed and restricted.
@@ -241,7 +262,7 @@ reason (architecture-3).
 | ID | Type | What the story needs | Placeholder used until resolved |
 |---|---|---|---|
 | DEP-25 | A+D | Repository home (confirmed: `MEPUSA.ghe.com`, Noah Jackson, 2026-11-30) and Mitsui's GHE.com configuration for OIDC: the protected `poc` environment with its reviewers, and confirmation of the issuer, `sub` format and any IDs. No CodeConnections approval is needed for S09 | `repo_home_url` (set), `github_oidc_issuer_url` |
-| DEP-26 | C+A | Budget approval, amount and billing contact. Billing contact set; monthly amount set (450 USD, Soma, 2026-12-01 call); Mitsui budget approval and budget-deny SCP attachments and thresholds unanswered | `budget_monthly_usd` (set), `billing_contact_email` (set) |
+| DEP-26 | C+A | Budget approval, amount and billing contact. Billing contact set; monthly amount set (450 USD, Soma, 2026-12-01 call); budget approved, AWS-funded POC (Soma, 2026-12-02); BudgetsSpendLimitDeny* SCPs apply to the POC account, raise to 2,000 USD requested from Noah Jackson 2026-12-02, not yet confirmed | `budget_monthly_usd` (set), `billing_contact_email` (set) |
 | DEP-02 (through F02-S07) | D+B | F02-S07 done | none |
 
 Open items not yet in the dependency register (its checker accepts only DEP-01 to
@@ -276,3 +297,9 @@ That directory is in `project-mep-AWS-Infrastructure`, the repository this story
 - 2026-12-01: D-16 decided: Soma Muniyappa replied "let use GitHub action with OIDC". Rewrote the story, criteria and human gates for a GitHub Actions OIDC deployment from Infrastructure `main` through the protected `poc` environment, and documented how Venkat provisions the OIDC provider and deployment role through `CapNexusDeploymentRole`. Removed CodeConnections approval, `codeconnections_connection_arn` and I-12 as S09 blockers; I-12 and I-14 stay open for the Code pipeline. Issuer and claims, role permissions, the RCP assessment (I-13), the steering change (I-15), F02-S07, DEP-25, DEP-26 and rescheduling stay open. S09 is still blocked.
 
 - 2026-12-01: PR #22 review. Removed the claim that a separate trust stack stops the workflow from widening its own trust or permissions. Added the requirement to review and restrict the complete deployment permission chain (OIDC role, CDK bootstrap roles, CloudFormation execution role, `iam:PassRole` paths). Criterion 2 now requires evidence of the controls that protect the OIDC provider and deployment role from modification through that path. Clarified that I-15 is steering alignment for the decided D-16, not a new architecture decision. S09 is still blocked.
+
+- 2026-12-02: DEP-26 budget approved (AWS-funded POC, Soma Muniyappa). The BudgetsSpendLimitDeny* SCPs apply to the POC account; Soma asked Noah Jackson to raise the spend limit to 2,000 USD. DEP-26 stays in-progress until Noah confirms. SCP p-qsjzj34m no longer blocks the services (RAID R-04 closed).
+
+- 2026-12-02: verified the OIDC issuer (`https://token.actions.mepusa.ghe.com`) and the immutable `sub` prefix with owner ID 400671 and repository ID 4001426 (read-only GitHub API). No `poc` environment exists yet; a Mitsui repository admin creates it (DEP-25).
+
+- 2026-12-02: RAID I-13 closed. The root RCP p-02cetnk7gq does not apply to AssumeRoleWithWebIdentity (no aws:PrincipalArn, no aws:SourceAccount); no exception needed. Evidence: evidence/F02/preflight/rcp-check-2026-12-02.txt.

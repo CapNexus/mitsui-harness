@@ -45,3 +45,4 @@ Smoke test output and quota values in `evidence/F02/bedrock/`.
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-02: manual check (evidence/F02/bedrock/dep06-check-2026-12-02.txt): all US Claude profile models AUTHORIZED; smoke call to us.anthropic.claude-sonnet-5-5 denied by the account verification hold (RAID I-16); US cross-region tokens per minute for Sonnet 5 and 5.5 is 0, so criterion 3 needs a quota increase. Region-deny no longer blocks (RAID R-04 closed).

@@ -32,10 +32,14 @@ The console Gateways page shows an empty list with no error banner, but its call
 
 SCP `p-qsjzj34m` (`AdvancedModeRegionRestrictionSecurityControlPolicy`, management account `463768556578`), statement `UsEast1Partitional`, denies in us-east-1 every action not on its allow list, except for Control Tower roles. `bedrock-agentcore`, `s3tables`, `lakeformation`, `glue`, `athena`, `dms`, `lambda`, `secretsmanager`, `ssm`, `events` and most `s3` and `ec2` actions are not on it. Bedrock model invocation is allowed. The services exist in us-east-1 (rows 1 to 6 above stay `available`), but the policy blocks them for CapNexus. RAID R-04.
 
+## Account recheck, 2026-12-02
+
+Mitsui changed SCP `p-qsjzj34m`. Soma Muniyappa reran the six calls above, plus list calls for Glue, Athena, DMS, Lambda, Secrets Manager, SSM, EventBridge, S3, EC2, KMS, CloudFormation, SNS, CloudWatch, Logs, Identity Center, Bedrock and IAM, in CloudShell (account `166390307071`, `CapNexusDeploymentRole`, us-east-1). All of them are allowed. `iam simulate-principal-policy` for 28 create and write actions returns `AllowedByOrganizations: True` for each one. The spend-limit SCPs are not covered by this check. Full output: `scp-recheck-2026-12-02.txt`. RAID R-04 is closed.
+
 ## Gaps for the RAID log
 
 - Row 7: RAID R-02.
 - Row 8: RAID R-03.
-- Rows 1 to 6 blocked by SCP `p-qsjzj34m` in us-east-1: RAID R-04.
+- Rows 1 to 6 blocked by SCP `p-qsjzj34m` in us-east-1: RAID R-04 (closed 2026-12-02 after the recheck above).
 
 Soma records the design response for each gap in the RAID log (F02-S01 gate).

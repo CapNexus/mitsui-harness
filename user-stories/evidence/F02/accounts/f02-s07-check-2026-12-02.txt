@@ -1,0 +1,18 @@
+F02-S07 verify-only check. Read-only calls.
+Run by:   Soma Muniyappa, AWS CloudShell, 2026-12-02 21:30:58 UTC (raw file dep06-f0207-20261202T213057Z.txt)
+Account:  166390307071, role CapNexusDeploymentRole (session name omitted)
+
+Criterion 1 (Workloads OU, no drift): NOT MET as written
+  describe-account: 166390307071 "AWSMEP-Management-Team Identity Delegated Admin", ACTIVE, JoinedMethod CREATED
+  list-parents:     r-v5jg ROOT (the account sits directly under the root)
+  OUs under root:   ou-v5jg-0hi30wny Sandbox, ou-v5jg-i39karpq Security (no Workloads OU exists)
+  Enrollment and drift are visible only from the management account (gate stays with Mitsui).
+
+Criterion 2 (one Identity Center organization instance in us-east-1): MET for the instance
+  arn:aws:sso:::instance/ssoins-72234ae56277ee60  IdentityStoreId 14589468-9091-7078-c9cd-aa9a224904fa
+  OwnerAccountId 463768556578 (management), Status ACTIVE
+  The identity source type has no API; Soma confirms it in the console (gate).
+
+Criterion 3 (engineers reach the POC account through the access portal): NOT MET yet
+  list-permission-sets-provisioned-to-account for 166390307071: none
+  CapNexus currently works through CapNexusDeploymentRole. Group assignment comes with F06.

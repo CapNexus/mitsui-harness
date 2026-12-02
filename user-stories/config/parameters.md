@@ -47,7 +47,7 @@ Rules:
 | `geometry_lob_max_kb` | DEP-11 | `64` (unvalidated example DMS limited-LOB cap for shape columns; not evidence that source LOBs fit, validate before real loads) | placeholder |
 | `bedrock_model_id` | DEP-06 | `TBD (Claude Sonnet-class inference profile)` | placeholder |
 | `codeconnections_connection_arn` | DEP-25 | `TBD (connection to MEPUSA.ghe.com; not used by F02-S09 after RAID D-16; only for the existing F02-S12 Code pipeline, RAID I-12, I-14)` | placeholder |
-| `github_oidc_issuer_url` | DEP-25 | `https://token.actions.mepusa.ghe.com` (expected default for the enterprise; to be verified, RAID D-16) | placeholder |
+| `github_oidc_issuer_url` | DEP-25 | `https://token.actions.mepusa.ghe.com` (verified 2026-12-02 from the live discovery document; subject format and IDs in F02-S09) | set |
 | `palo_alto_device_model` | DEP-07 | `PA-1410, PAN-OS 11.2.10-h7` | set |
 | `palo_alto_bgp_asn` | DEP-07 | `TBD (only if routing is BGP)` | placeholder |
 | `onprem_dns_servers` | DEP-07 | `TBD (only if SQL Servers are given by name)` | placeholder |

@@ -50,3 +50,4 @@ Account enrollment output and the Identity Center instance ARN, in `evidence/F02
 - 2026-11-19: created
 - 2026-11-22: rewritten as verify-only after RAID I-11. `account_email_poc` and DEP-03 dropped. POC account is `Blank Canvas` `108953016877`, pending Mitsui confirmation.
 - 2026-11-30: POC account changed to `166390307071` (RAID D-15). Blank Canvas `108953016877` is not used. Open: confirm which OU `166390307071` is in (criterion 1 expects the Workloads OU).
+- 2026-12-02: read-only check (evidence/F02/accounts/f02-s07-check-2026-12-02.txt). Criterion 1 not met as written: 166390307071 sits directly under the root and no Workloads OU exists (OUs: Sandbox, Security). Criterion 2: one organization instance `arn:aws:sso:::instance/ssoins-72234ae56277ee60` (owner 463768556578, ACTIVE); the identity source still needs Soma's console check. Criterion 3: no permission sets provisioned to the account yet (comes with F06).

@@ -1,0 +1,75 @@
+SCP p-qsjzj34m recheck after Mitsui changed the policy (RAID R-04). Read-only; nothing was created.
+
+Run by:   Soma Muniyappa, AWS CloudShell, 2026-12-02 20:10:11 UTC (raw file scp-recheck-20261202T201010Z.txt)
+Account:  166390307071 (POC account, RAID D-15)
+Role:     CapNexusDeploymentRole (session name omitted)
+Region:   us-east-1
+
+== Part 1: list calls (the six calls denied on 2026-11-30, plus the rest)
+ALLOWED   agentcore list-gateways
+ALLOWED   agentcore list-oauth2-credential-prov
+ALLOWED   agentcore list-agent-runtimes
+ALLOWED   agentcore list-policy-engines
+ALLOWED   s3tables list-table-buckets
+ALLOWED   lakeformation get-data-lake-settings
+ALLOWED   glue get-databases
+ALLOWED   athena list-work-groups
+ALLOWED   dms describe-replication-configs
+ALLOWED   dms describe-endpoints
+ALLOWED   lambda list-functions
+ALLOWED   secretsmanager list-secrets
+ALLOWED   ssm describe-parameters
+ALLOWED   ssm get-parameters-by-path /mep
+ALLOWED   events list-rules
+ALLOWED   s3api list-buckets
+ALLOWED   ec2 describe-vpcs
+ALLOWED   ec2 describe-vpc-endpoints
+ALLOWED   kms list-keys
+ALLOWED   cloudformation list-stacks
+ALLOWED   sns list-topics
+ALLOWED   cloudwatch describe-alarms
+ALLOWED   logs describe-log-groups
+ALLOWED   sso-admin list-instances
+ALLOWED   bedrock list-foundation-models
+ALLOWED   bedrock list-inference-profiles
+ALLOWED   iam list-roles
+
+== Part 2: iam simulate-principal-policy for CapNexusDeploymentRole, context aws:RequestedRegion=us-east-1
+Columns: action | IAM decision | AllowedByOrganizations (SCP verdict)
+bedrock-agentcore:CreateGateway        allowed  True
+bedrock-agentcore:CreateAgentRuntime   allowed  True
+bedrock-agentcore:CreatePolicyEngine   allowed  True
+s3tables:CreateTableBucket             allowed  True
+s3tables:CreateTable                   allowed  True
+lakeformation:GrantPermissions         allowed  True
+lakeformation:CreateDataCellsFilter    allowed  True
+lakeformation:RegisterResource         allowed  True
+glue:CreateDatabase                    allowed  True
+glue:CreateTable                       allowed  True
+glue:CreateJob                         allowed  True
+athena:CreateWorkGroup                 allowed  True
+athena:StartQueryExecution             allowed  True
+dms:CreateReplicationConfig            allowed  True
+dms:CreateEndpoint                     allowed  True
+dms:CreateReplicationSubnetGroup       allowed  True
+lambda:CreateFunction                  allowed  True
+lambda:InvokeFunction                  allowed  True
+secretsmanager:CreateSecret            allowed  True
+ssm:PutParameter                       allowed  True
+events:PutRule                         allowed  True
+s3:CreateBucket                        allowed  True
+ec2:CreateVpcEndpoint                  allowed  True
+ec2:CreateSecurityGroup                allowed  True
+cloudformation:CreateStack             allowed  True
+kms:CreateKey                          allowed  True
+sns:CreateTopic                        allowed  True
+bedrock:InvokeModel                    allowed  True
+
+The run also printed one "InvalidInput ... missing names" error from SimulatePrincipalPolicy.
+All 28 requested actions were evaluated in the table above, so it did not affect the result.
+
+Limits:
+- The simulation supplied only aws:RequestedRegion. SCP conditions on other keys (tags,
+  resource ARNs) are proven only by the first real deployment (F02-S09).
+- The spend-limit SCPs (BudgetsSpendLimitDeny*) depend on budget state and are not shown
+  by this check. Mitsui confirms them (F03-S05 context item 4, DEP-26).
