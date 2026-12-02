@@ -38,14 +38,9 @@ The decision is on the Mon Nov 23 agenda with Noah Jackson (interim owner). If t
 3. Given the GIS admin's answers, when they are recorded, then the geometry storage type per feature class and the largest shape size are documented, and the LOB size cap is set to cover it or the truncation is documented.
    - gate: GIS admin's answers (Appendix A5).
    - verify: `evidence/F04/sdedbprod/geometry.md` exists and states the cap.
-4. Given a completed load in the chosen `sdedbprod_mode`, when the loaded-tables check runs, then for each database the tables in the S3 Tables namespace equal the target names expected from the approved list for that mode: approved objects only, selected views under their base name without `_evw`, all names lowercase, no extra and no missing table, and no SDEDBPROD table when the mode is `undecided`. The check fails on any extra table, including one that a DMS `_` wildcard matched (F04-S03 criterion 10).
+4. Given a completed load in the chosen `sdedbprod_mode`, when the loaded-tables check runs, then for each database the table names in the S3 Tables namespace equal the target names expected from the approved list for that mode: approved objects only, selected views under their base name without `_evw`, all names lowercase, no extra and no missing table, and no SDEDBPROD table when the mode is `undecided`. The check fails on any extra table, including one that a DMS `_` wildcard matched (F04-S03 criterion 10). It compares table names only.
    - gate: Venkat runs the check after the load and saves its output.
-   - verify: the check exits 0, and its output (expected names, loaded names, differences) is saved as `evidence/F04/sdedbprod/loaded-tables.json`.
-
-## Open questions
-
-- Q1. Where does the loaded-tables check live, and which story builds it? It queries S3 Tables or the Glue catalog, so it belongs in `project-mep-AWS-Code`, not in this planning story. F04-S09 criterion 3 already defines `make check-approved-only` for MEPWELL and MEPS_ARIES. Should that check be extended for `sdedbprod_mode` and the view renames, or should a new check be added?
-- Q2. Does the check also compare column names, or only table names?
+   - verify: `make check-approved-only` (built in `project-mep-AWS-Code` by F04-S09, covering `sdedbprod_mode` and the view renames) exits 0, and its output (expected names, loaded names, differences) is saved as `evidence/F04/sdedbprod/loaded-tables.json`.
 
 ## Dependencies
 
@@ -61,3 +56,4 @@ The decision is on the Mon Nov 23 agenda with Noah Jackson (interim owner). If t
 
 - 2026-11-19: created
 - 2026-12-02: added criterion 4 (Venkat): check that the tables DMS loaded match the approved list for the chosen mode and the F04-S03 target names, because DMS treats `_` as a wildcard. Open questions Q1 and Q2 stay open. Status stays blocked.
+- 2026-12-02: Venkat answered Q1 and Q2. One check, not two: criterion 4 reuses `make check-approved-only`, which F04-S09 builds in `project-mep-AWS-Code` with `sdedbprod_mode` and the view renames from the start. Table names only. Removed the open questions. Status stays blocked.
