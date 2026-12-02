@@ -259,7 +259,10 @@ def run_validator(label: str, expect_zero: bool, runs: int = 1,
 def _resolve_plan(path_line: str, pbc: PlanBuildContext) -> Optional[str]:
     """The plan templates reply with the repo-relative path of the plan file they wrote.
     Accept it relative to the process cwd (the parent repo) or to the target repo."""
-    p = path_line.strip().strip("`").replace("\\", "/")
+    p = path_line.strip()
+    # plan_data_pipeline and plan_deployed_state_verification ask for `plan_file: <path>`.
+    p = re.sub(r"^plan_file\s*:\s*", "", p, flags=re.I)
+    p = p.strip().strip("`").replace("\\", "/")
     for base in (os.getcwd(), pbc.repo_dir):
         cand = os.path.normpath(os.path.join(base, p))
         if os.path.isfile(cand):
