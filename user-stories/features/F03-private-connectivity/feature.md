@@ -38,7 +38,7 @@ Source: `WDA-POC-Feature-List.md`, F3. Data workflow steps D2 and D3.
 | [F03-S07](stories/F03-S07-no-path-proof-and-evidence.md) | Prove the assistant has no path to the databases and save the evidence | integrate | mixed | DEP-07 | blocked |
 | [F03-S08](stories/F03-S08-bedrock-over-privatelink.md) | Prove Bedrock, Athena and logs work over PrivateLink with no internet | integrate | mixed | DEP-06 | blocked |
 
-Order: S02, then S03 and S04 (build, can start now). S01 in parallel. S05 needs S01 to S04 and F02-S09. S06 needs S05. S07 needs S06. S08 needs S05 and F02-S08.
+Order: S02, then S03 and S04 (build, can start now). S01 in parallel. The first S05 deployment is manual and depends on S01 to S04. F02-S09 provides the ongoing pipeline deployment path. S06 needs S05. S07 needs S06. S08 needs S05 and F02-S08.
 
 ## Open points
 
