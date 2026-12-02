@@ -37,7 +37,7 @@ Source: `WDA-POC-Feature-List.md`, F4. Data flow steps D1 to D6 and the load run
 | ID | Title | Tier | Executor | Repo | Blocked by | Status |
 |---|---|---|---|---|---|---|
 | [F04-S01](stories/F04-S01-approved-table-list.md) | Pre-fill and sign off the approved table list | integrate | mixed | planning | DEP-08, DEP-10 | blocked |
-| [F04-S02](stories/F04-S02-dms-staging-and-secrets-infra.md) | Define DMS, staging bucket and source secrets as code | build | agent | project-mep-AWS-Code | none | ready |
+| [F04-S02](stories/F04-S02-dms-staging-and-secrets-infra.md) | Define DMS, staging bucket and source secrets as code | build | agent | project-mep-AWS-Code | none | done |
 | [F04-S03](stories/F04-S03-dms-table-mappings.md) | Generate DMS table mappings from the approved list | build | agent | project-mep-AWS-Code | none | ready |
 | [F04-S04](stories/F04-S04-sandbox-source-databases.md) | Build sandbox source databases with synthetic data | build | agent | project-mep-AWS-Code | none | ready |
 | [F04-S05](stories/F04-S05-load-staging-into-s3-tables.md) | Load staged files into S3 Tables with a name map | build | agent | project-mep-AWS-Code | none | ready |
