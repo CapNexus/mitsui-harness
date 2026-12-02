@@ -156,7 +156,7 @@ classify → plan → plan_exists → write_tests → commit_tests → red → i
 | plan_exists | Checks that the plan cites the story and has those criteria |
 | write_tests | The builder writes tests first |
 | commit_tests | The builder commits only the tests (skipped for documentation and other TDD-free work types) |
-| red | The validator must **fail** twice, which shows the new tests test something |
+| red | The new test files must **fail** (one run of just those tests), which shows they test something |
 | implement | The builder writes the code |
 | tests_unchanged | The committed tests must be unchanged: the implementation may not weaken them |
 | green, validate | The validator must **pass** (twice, then once) |

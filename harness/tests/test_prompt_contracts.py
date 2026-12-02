@@ -128,6 +128,33 @@ class PlanBuildContract(unittest.TestCase):
         self.assertEqual(clone.state(), pbc.state())
 
 
+class PlanSpecPath(unittest.TestCase):
+    """The plan step reads the plan path from <<<SPEC>>> in both reply shapes the templates use."""
+
+    def test_bare_path_on_first_line(self):
+        self.assertEqual(rpb._plan_path_line("plans/T-01.md\n- summary"), "plans/T-01.md")
+
+    def test_labelled_plan_file_line(self):
+        # The F04-S04 reply (plan_data_pipeline.md contract), 2026-12-02.
+        spec = ("plan_file: project-mep-AWS-Code/plans/F04-S04-sandbox-source-databases.md\n"
+                "story: F04-S04\n- builds the sandbox databases")
+        self.assertEqual(rpb._plan_path_line(spec),
+                         "project-mep-AWS-Code/plans/F04-S04-sandbox-source-databases.md")
+
+    def test_labelled_path_resolves_to_the_file(self):
+        repo = tempfile.mkdtemp(prefix="harness-spec-")
+        try:
+            os.makedirs(os.path.join(repo, "plans"))
+            with open(os.path.join(repo, "plans", "X.md"), "w") as fh:
+                fh.write("x\n")
+            pbc = rpb.PlanBuildContext("X", "x", PROMPTS, "builder", "reviewer", "r", repo_dir=repo)
+            path = rpb._resolve_plan(rpb._plan_path_line("story: X\nplan_file: `plans/X.md`\n"), pbc)
+            self.assertIsNotNone(path)
+            self.assertTrue(path.endswith("plans/X.md"))
+        finally:
+            shutil.rmtree(repo, ignore_errors=True)
+
+
 class TemplateContract(unittest.TestCase):
     def test_every_plan_template_renders_with_driver_variables(self):
         plan_map = next(s for s in WORKFLOW["steps"] if s["name"] == "plan")["prompt_map"]

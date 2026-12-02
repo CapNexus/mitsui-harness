@@ -66,11 +66,19 @@ These rules apply to every agent turn in this repository (AWS CDK in TypeScript,
 
 ## commands_scripts-1
 
-**Rule.** Agents MUST run only the npm scripts `format:check`, `lint`, `build`, `test` and `synth`. Any new repeatable action MUST be added as an npm script in `package.json` before it is used.
+**Rule.** Agents MUST run only the npm scripts `format:check`, `lint`, `build`, `test` and `synth`. A story MUST NOT add, change or remove npm scripts: the `scripts` section of `package.json` is protected (see protected-1). A new repeatable action goes in a `Makefile` target or is run as `npx ts-node <file>`. If a story truly needs a new npm script, the plan lists it as a HUMAN prerequisite: a person adds it in a separate pull request before the story runs (the precedent is Infrastructure PR #8, the `palo-alto-config` script for F03-S03).
 
-**Why.** One trigger per multi-step action keeps agent behavior predictable and auditable.
+**Why.** One trigger per multi-step action keeps agent behavior predictable and auditable, and the validator rejects any change to the `scripts` section.
 
 **Check (grep).** `"(format:check|lint|build|test|synth)"` must appear in the `scripts` block of `package.json`.
+
+## protected-1
+
+**Rule.** Plans, tests and code MUST NOT change the files that define the quality gate: `jest.config.*`, `tsconfig*.json`, ESLint and Prettier configuration (`.eslintrc*`, `eslint.config.*`, `.eslintignore`, `.prettierrc*`, `prettier.config.*`, `.prettierignore`), and the `scripts` and `jest` sections of `package.json`. In particular, never add a coverage exclusion (`coveragePathIgnorePatterns`, `collectCoverageFrom`): make the file testable instead. For a thin entry file that runs a command or calls AWS, export a function that takes its side effects (the command runner, the clients) as parameters, cover that function with stubbed tests, and call it only under `if (require.main === module)`. If a story cannot be done without a protected change, the plan lists it as a HUMAN prerequisite for a separate pull request and stops there.
+
+**Why.** The validator's `protected` stage fails on any of these changes, and `test/toolchain/coverage-discovery.test.ts` fails on any new coverage exclusion. A plan that relies on them can never pass `green`.
+
+**Check (command).** The `protected` stage of `scripts/validate.sh`.
 
 ## plans-1
 

@@ -8,6 +8,8 @@ inclusion: on-demand
 
 Tests are the only automated check on infrastructure before a person deploys it. Each rule below says what an agent MUST do, why, and how it is checked. Tests live under `test/`, source under `lib/` and `bin/`, and the test runner is Jest 29 with ts-jest.
 
+Whenever you run Jest yourself (`npm test`, `npx jest`), pass `--maxWorkers=2`, for example `npm test -- --maxWorkers=2`. Each ts-jest worker loads `aws-cdk-lib` and uses about 2 GB of memory, so Jest's default of one worker per CPU exhausts the machine. The validator applies the same limit.
+
 Agents must not run `cdk deploy`. `npm run synth` is the only AWS-facing script, and the stack tests below run at synth time without touching an account.
 
 ## tests-1

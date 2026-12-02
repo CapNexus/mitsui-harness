@@ -30,8 +30,10 @@ plan_file_path: $1
   - `npm run format:check`
   - `npm run lint`
   - `npm run build`
-  - `npm test`
+  - `npm test -- --maxWorkers=2`
   - `npm run synth`
+- Never change protected files (steering rule protected-1): `jest.config.*`, `tsconfig*.json`, ESLint and Prettier configuration, or the `scripts` and `jest` sections of `package.json`, and never add a coverage exclusion, even if the plan says to. The validator rejects these changes. Make thin entry files testable instead (export a function that takes its side effects as parameters, call it under `require.main === module`). If a protected change is unavoidable, stop and report it.
+- Whenever you run Jest, through `npm test` or `npx jest`, add `--maxWorkers=2`. Each Jest worker uses about 2 GB of memory, and the default (one worker per CPU) exhausts the machine.
 - Lint allows zero warnings and global coverage must stay at or above 80%. If coverage falls short because of your code, add the missing behavior only if a committed test covers it. Otherwise report the gap.
 - Do not commit. The next workflow step handles commits.
 

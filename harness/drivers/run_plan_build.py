@@ -202,12 +202,27 @@ def formatting_only(pbc: PlanBuildContext, path: str) -> bool:
 
 # --- validator ------------------------------------------------------------------------------
 
-def _run_validator_once(pbc: Optional[PlanBuildContext]) -> Tuple[int, str]:
+def low_priority() -> bool:
+    """Run heavy child processes (validator, Kiro and what they spawn) below normal priority,
+    so a long test run does not make the desktop unresponsive. HARNESS_LOW_PRIORITY=0 turns it off."""
+    return os.getenv("HARNESS_LOW_PRIORITY", "1").lower() not in ("0", "false", "no")
+
+
+def _run_validator_once(pbc: Optional[PlanBuildContext],
+                        env: Optional[Dict[str, str]] = None) -> Tuple[int, str]:
     validator = pbc.validator if pbc else VALIDATOR
-    flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0  # type: ignore[attr-defined]
+    flags = 0
+    preexec = None
+    if os.name == "nt":
+        flags = subprocess.CREATE_NEW_PROCESS_GROUP  # type: ignore[attr-defined]
+        if low_priority():
+            flags |= subprocess.BELOW_NORMAL_PRIORITY_CLASS  # type: ignore[attr-defined]  # children inherit it
+    elif low_priority():
+        preexec = lambda: os.nice(10)  # noqa: E731
     proc = subprocess.Popen([find_bash(), validator], stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-                            errors="replace", creationflags=flags,
+                            errors="replace", creationflags=flags, preexec_fn=preexec,
+                            env={**os.environ, **env} if env else None,
                             start_new_session=(os.name != "nt"))
     if pbc and pbc.on_process:
         pbc.on_process(proc)
@@ -243,12 +258,13 @@ def _run_validator_once(pbc: Optional[PlanBuildContext]) -> Tuple[int, str]:
 
 
 def run_validator(label: str, expect_zero: bool, runs: int = 1,
-                  pbc: Optional[PlanBuildContext] = None) -> Tuple[bool, str]:
+                  pbc: Optional[PlanBuildContext] = None,
+                  env: Optional[Dict[str, str]] = None) -> Tuple[bool, str]:
     validator = pbc.validator if pbc else VALIDATOR
     if not os.path.isfile(validator):
         return True, f"skipped: no {validator} yet (empty validator — see HARNESS.md)"
     for _ in range(runs):
-        code, out = _run_validator_once(pbc)
+        code, out = _run_validator_once(pbc, env)
         if (code == 0) != expect_zero:
             return False, f"{label}: exit {code}, expected {'0' if expect_zero else 'non-zero'}\n{out[-4000:]}"
     return True, f"{label}: {validator} exit matched expectation across {runs} run(s)"
@@ -268,6 +284,20 @@ def _resolve_plan(path_line: str, pbc: PlanBuildContext) -> Optional[str]:
         if os.path.isfile(cand):
             return os.path.relpath(cand, os.getcwd()).replace(os.sep, "/")
     return None
+
+
+_PLAN_FILE_LABEL = re.compile(r"^\s*[-*]?\s*plan_file\s*:\s*", re.I)
+
+
+def _plan_path_line(spec: str) -> str:
+    """The plan path from a <<<SPEC>>> block. Most plan templates reply with the bare path on
+    the first line; plan_data_pipeline and plan_deployed_state_verification reply with a
+    `plan_file: <path>` line followed by other fields. Accept both."""
+    lines = [ln for ln in spec.splitlines() if ln.strip()]
+    for ln in lines:
+        if _PLAN_FILE_LABEL.match(ln):
+            return _PLAN_FILE_LABEL.sub("", ln, count=1)
+    return lines[0] if lines else ""
 
 
 def make_run_agent(pbc: PlanBuildContext) -> loop_driver.AgentRunner:
@@ -296,7 +326,7 @@ def make_run_agent(pbc: PlanBuildContext) -> loop_driver.AgentRunner:
                                    "SPEC")
             if spec is None:
                 raise RuntimeError(f"{template} reply had no <<<SPEC>>> envelope")
-            line = next((ln for ln in spec.splitlines() if ln.strip()), "")
+            line = _plan_path_line(spec)
             path = _resolve_plan(line, pbc)
             if path is None:
                 raise RuntimeError(f"plan file `{line.strip()}` from <<<SPEC>>> does not exist")
@@ -351,6 +381,17 @@ def make_run_agent(pbc: PlanBuildContext) -> loop_driver.AgentRunner:
 
 # --- deterministic checks -------------------------------------------------------------------
 
+_TEST_FILE = re.compile(r"\.(test|spec)\.[cm]?[jt]sx?$")
+
+
+def red_test_files(pbc: Optional[PlanBuildContext]) -> List[str]:
+    """The Jest test files `write_tests` created or changed (from git status, never the
+    agent's report). Paths with spaces are left out because the validator splits on spaces."""
+    if not pbc:
+        return []
+    return [f for f in pbc.new_test_files if _TEST_FILE.search(f) and " " not in f]
+
+
 def make_run_check(pbc: Optional[PlanBuildContext]) -> loop_driver.CheckRunner:
     def run_check(step: dict, context: dict) -> Tuple[bool, str]:
         name = step["name"]
@@ -374,7 +415,13 @@ def make_run_check(pbc: Optional[PlanBuildContext]) -> loop_driver.CheckRunner:
         if name == "red":
             if tdd_off:
                 return True, "skipped: no TDD for this work type or tests were skipped"
-            return run_validator("red", expect_zero=False, runs=2, pbc=pbc)
+            # One run of only the new test files proves they fail; the full gate runs in
+            # green and validate. Without recognisable test files, fall back to one full run.
+            files = red_test_files(pbc)
+            if files:
+                return run_validator("red (new tests only)", expect_zero=False, runs=1, pbc=pbc,
+                                     env={"VALIDATE_ONLY_TESTS": " ".join(files)})
+            return run_validator("red", expect_zero=False, runs=1, pbc=pbc)
 
         if name == "tests_unchanged":
             if not pbc or not pbc.tests_commit:
@@ -398,7 +445,10 @@ def make_run_check(pbc: Optional[PlanBuildContext]) -> loop_driver.CheckRunner:
         if name == "green":
             return run_validator("green", expect_zero=True, runs=2, pbc=pbc)
         if name == "validate":
-            return run_validator("validate", expect_zero=True, runs=1, pbc=pbc)
+            # The final gate always installs from the lockfile, so a node_modules the agent
+            # changed by hand cannot make it pass.
+            return run_validator("validate", expect_zero=True, runs=1, pbc=pbc,
+                                 env={"VALIDATE_FORCE_INSTALL": "1"})
         return True, f"no deterministic check wired for `{name}` — treating as a no-op"
     return run_check
 
