@@ -7,7 +7,7 @@ Dates: Dec 7 to Dec 11
 ## Exit criteria
 
 - [ ] Assistant answers a question in the Teams pilot channel with a table and the SQL
-- [ ] IT/PMO connection method approved and a test question works from Claude Code and Claude Desktop
+- [ ] IT/PMO connection method approved (done Dec 3, InfoSec Q11) and a test question works from Claude Code and Claude Desktop
 - [ ] SME descriptions loaded for all tables used in the question set
 - [ ] Question set frozen and pilot users named
 - [ ] Core build delivered to the Mitsui test environment (UAT, user acceptance testing, starts)

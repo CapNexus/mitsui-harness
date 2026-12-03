@@ -7,7 +7,8 @@ Draft input for Deliverable 10 (readout). Region us-east-1. USD per month, on-de
 - Unit prices come from the AWS public price list files (`pricing.us-east-1.amazonaws.com`) read on Nov 17, 2026. The AWS CLI session had expired, so I used the public files. The last column shows which lines were checked there.
 - Lines marked "not verified" or "placeholder" use rough figures that need checking in the AWS Pricing Calculator.
 - Volumes are my assumptions, not measurements. Replace them with actual usage from the dashboards in Week 5 (the readout needs an estimate "from actual usage").
-- Bedrock is the largest and most uncertain line. The model is not chosen yet ("Claude is default"). I assumed a Sonnet-class model. A smaller model or prompt caching lowers the line.
+- Bedrock is the largest and most uncertain line. I assumed a Sonnet-class model. Update 2026-12-03: InfoSec approved Claude Opus 5.5 as the default and Claude Sonnet 5.5 for comparison (Q7). Opus 5.5 is about twice the Sonnet 5.5 price, so the Bedrock line is roughly $254 base and $871 high per month; see [model-selection-recommendation.md](model-selection-recommendation.md) section 5. Prompt caching lowers the line.
+- Log retention set by InfoSec (Q9): Bedrock invocation logs until 90 days after the POC ends, other logs for the POC plus 1 year. The storage cost is small but continues after the POC unless the environment is torn down.
 - Not included: Microsoft licences, Azure Bot (free tier per the diagram), data transfer over the VPN beyond a few GB, support plan, Direct Connect (out of scope), taxes.
 
 ## Monthly estimate

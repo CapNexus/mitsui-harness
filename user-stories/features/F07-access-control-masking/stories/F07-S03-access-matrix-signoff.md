@@ -12,7 +12,7 @@ due: 2026-12-04
 blocked_by: [DEP-16]
 depends_on_stories: []
 params: [approved_table_list, entra_groups, masked_column, classification_rules, access_matrix_file]   # access_matrix_file is proposed
-human_gates: [Noah Jackson names the masked column and signs the tables, Matt Schiefelbein signs the groups]
+human_gates: [Matt Schiefelbein approves the demonstration masked column by email, Noah Jackson signs the tables, Matt Schiefelbein signs the groups]
 ---
 
 ## Story
@@ -29,8 +29,8 @@ The signed matrix is stored twice: the signed document as evidence, and `config/
 
 1. Given the approved table list, when the matrix is pre-filled, then every approved table has a row with the groups for full, masked and no access, and at least one proposed masked column.
    - verify: `scripts/check-access-matrix.sh` exits 0 (every approved table present, every group name in `entra_groups`). Script created by this story.
-2. Given the request on Nov 30, when Noah Jackson replies, then the masked column and the royalty owner and lessor classification rules are recorded.
-   - gate: Noah Jackson's reply saved in `user-stories/evidence/F07/`.
+2. Given the classification from InfoSec Q6 (all three databases Internal, no confidential or sensitive data), when CapNexus proposes one demonstration column to mask (SOW: masking shown on at least one column), then Matt Schiefelbein approves it by email and the column is recorded.
+   - gate: classification recorded in `user-stories/evidence/infosec/approval-2026-12-03.md` (done 2026-12-03). Matt Schiefelbein's email approving the masked column saved in `user-stories/evidence/F07/`.
 3. Given the final matrix, when it is signed, then Noah Jackson signs the tables and Matt Schiefelbein signs the groups by Fri Dec 4.
    - gate: signed matrix saved in `user-stories/evidence/F07/`. If not signed by Dec 4, log a slip (F01-S06).
 4. Given the signed matrix, when the YAML is updated, then it matches the signed document and `masked_column` is `set`.
@@ -50,3 +50,4 @@ Pre-filled matrix, Mitsui reply, signed matrix.
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-03: InfoSec Q6 and Q8: all three databases are Internal and there is no confidential or sensitive data, so there are no royalty owner or lessor rules to record. The SOW still needs one masked column, so criterion 2 now asks Matt Schiefelbein (security approver, RAID D-17) to approve a demonstration column by email. The sg-wda-econ-sensitive group may only be needed for that demonstration.

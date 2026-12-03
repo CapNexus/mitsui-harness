@@ -68,7 +68,7 @@ SQL Server IP is inside that subnet.
 **Still pending (F03-S01 stays blocked):**
 - SQL Server port: Matt Schiefelbein confirmed TCP 1433 by email on 2026-12-01.
   Fixed-port configuration and connectivity have not been tested.
-- The final agreed IKE/IPsec settings. The settings discussed so far are a draft only.
+- ~~The final agreed IKE/IPsec settings.~~ Set by Mitsui on 2026-12-03 (InfoSec Q4): IKEv2, AES-256-GCM, SHA2-384, DH group 20, phase 1 lifetime 8 hours, phase 2 lifetime 1 hour (`vpn_*` in `config/parameters.md`).
 - Explicit confirmation that the public IP `64.125.72.210` is statically assigned.
 - The OneDrive folder and its link.
 - The change-request number and the approved change window.
@@ -85,3 +85,4 @@ approved.
 - 2026-11-19: created
 - 2026-12-01: recorded Matt Schiefelbein's network inputs from the 2026-12-01 call and Teams chat (public IP, model and PAN-OS, static routing, VPC CIDR, on-prem SQL subnet, SQL Server IP and shared instance, AWS-initiated tunnels, OneDrive sharing, expedited change request). SQL port, final IKE/IPsec settings, static-IP confirmation, the OneDrive link and the change window are pending. VPN follow-up set for 2026-12-03, 2 PM Eastern; no invitation or deployment date confirmed. Still blocked.
 - 2026-12-01: Matt Schiefelbein confirmed TCP 1433 by email on 2026-12-01. Fixed-port configuration and connectivity have not been tested. Other items stay pending; still blocked.
+- 2026-12-03: IKE/IPsec settings received (InfoSec Q4) and recorded as `vpn_*` parameters. Still pending: static-IP confirmation, OneDrive link, change-request number and window, DNS decision. Story stays blocked.

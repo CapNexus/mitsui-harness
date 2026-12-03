@@ -12,7 +12,7 @@ Dates: Nov 30 to Dec 4
 | [ ] | Noah Jackson (Mitsui) | Due today: Teams administrator approval for one pilot channel (item 7.2). Escalate on Monday morning if not confirmed. |
 | [ ] | Solution Architect | Entra administrator session 2: create security groups (item 5.3) and app registrations WDA-API, WDA-TeamsBot, WDA-Clients with admin consent (item 5.4). |
 | [ ] | Data & Platform Engineer | Register tables and columns in the Glue Data Catalog. Load descriptions already received from SMEs. |
-| [ ] | Engagement Manager | Request the masked column and the royalty owner and lessor classification rules from Noah Jackson (item 6.2, due this week). |
+| [x] | Engagement Manager | Request the masked column and the royalty owner and lessor classification rules from Noah Jackson (item 6.2, due this week). Classification received Dec 3 (InfoSec Q6): all three databases Internal, no sensitive data. The masked column moves to a demonstration column approved by Matt Schiefelbein (Fri Dec 4). |
 
 ## Tue 2026-12-01: Identity Center and federation
 
@@ -46,7 +46,9 @@ Dates: Nov 30 to Dec 4
 | Done | Owner | Task |
 |---|---|---|
 | [ ] | CapNexus Integration & Test Engineer | Run the first permission test with users A, B and C through the Gateway. Out-of-group users must not see restricted tables or the masked column. |
-| [ ] | Engagement Manager with Noah Jackson and Matt Schiefelbein | Sign off the masking and access matrix (Appendix E3). |
+| [ ] | Engagement Manager with Noah Jackson and Matt Schiefelbein | Sign off the masking and access matrix (Appendix E3). Matt Schiefelbein approves the proposed demonstration masked column by email (InfoSec Q6: all data Internal). |
+| [ ] | Solution Architect | Email Matt Schiefelbein how each InfoSec condition due before the first gates is met: VPN firewall limited to the DMS subnet and TCP 1433, tunnel logs kept (Q3); IKE/IPsec values pinned (Q4); read-only login as in D1 (Q5). Ask for the Entra group behind AWSMEP-Management@mitsui-ep.com for log readers (Q9). |
+| [ ] | Engagement Manager | Ask Noah Jackson for the full list of Claude Desktop users on the Mitsui Claude Team plan (InfoSec Q11; only Noah Jackson is named). |
 | [ ] | Data & Platform Engineer | Confirm four consecutive daily loads have run and row counts match. The two-week unattended-load window starts Monday Dec 14 and ends Fri Dec 25. Dec 7 to Dec 11 is for stabilizing the load, and Dec 11 is the hard target. |
 | [ ] | Engagement Manager | Week 3 exit review. Update the RAID log. Confirm the Week 4 dates for the Teams bot, client access and test environment. |
 

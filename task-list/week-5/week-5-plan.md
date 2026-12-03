@@ -19,7 +19,7 @@ Dates: Dec 14 to Dec 18
 | Done | Owner | Task |
 |---|---|---|
 | [ ] | CapNexus AI Engineer | Fix wrong answers by improving descriptions, join hints and prompts. Do not tune on the held-back questions. |
-| [ ] | Data & Platform Engineer | Check dashboards and alarms. Test one alarm reaches the Mitsui distribution list. |
+| [ ] | Data & Platform Engineer | Check dashboards and alarms. Test one alarm reaches the Mitsui distribution list (AWSMEP-Management@mitsui-ep.com). |
 | [ ] | CapNexus Integration & Test Engineer | Run the permission tests for users A, B and C through Teams, Claude Code and Claude Desktop. |
 | [ ] | Solution Architect | Verify the route table and firewall rule export show no path from the assistant to the on-premises databases. |
 
@@ -37,7 +37,7 @@ Dates: Dec 14 to Dec 18
 | Done | Owner | Task |
 |---|---|---|
 | [ ] | Data & Platform Engineer | Finish infrastructure as code, pipeline and teardown scripts. Move the repository to Mitsui if agreed (item 1.7). |
-| [ ] | Solution Architect | Write the runbook: load, alarms, rotate secrets, SCIM token renewal, teardown (Deliverable 11). |
+| [ ] | Solution Architect | Write the runbook: load, alarms, rotate secrets, SCIM token renewal, teardown (Deliverable 11). Teardown follows InfoSec Q12: delete copied data, staging files and secrets within 30 days and send a teardown report listing each resource and date; disable the VPN (Q3), the read-only SQL login (Q5) and remove the bot endpoint (Q10) unless Mitsui keeps them; keep or pause removes CapNexus access at handover. |
 | [ ] | Engagement Manager | Draft the readout deck: results, AWS run-cost estimate from actual usage, next-phase recommendation (Deliverable 10). |
 | [ ] | Solution Architect | Confirm the Control Tower landing zone shows no drift and enabled controls are compliant. |
 

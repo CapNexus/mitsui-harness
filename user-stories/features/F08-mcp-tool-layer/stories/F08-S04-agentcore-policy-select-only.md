@@ -21,7 +21,7 @@ As Soma (solution architect), I want AgentCore Policy to allow only the four app
 
 ## Context
 
-Task list Week 3, Thu Dec 3. Workflow step Q7. This is the first of two refusal layers. Lake Formation is the second (F07-S07). Limits come from `config/parameters.md` (Feature List Section 6). If AgentCore Policy cannot express a rule (for example parsing SQL), the rule is enforced in the tool (F08-S02) and the gap is recorded.
+Task list Week 3, Thu Dec 3. Workflow step Q7. This is the first of two refusal layers. Lake Formation is the second (F07-S07). Limits come from `config/parameters.md` (Feature List Section 6). InfoSec Q7 (2026-12-03) approved Bedrock use on the condition that these limits stay in place, so raising any of them needs a new email approval from Matt Schiefelbein (RAID D-17). If AgentCore Policy cannot express a rule (for example parsing SQL), the rule is enforced in the tool (F08-S02) and the gap is recorded.
 
 ## Acceptance criteria
 
@@ -47,3 +47,4 @@ Test output and refusal log samples.
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-03: InfoSec Q7 made the Appendix B row limits and timeouts an approval condition. Values unchanged.

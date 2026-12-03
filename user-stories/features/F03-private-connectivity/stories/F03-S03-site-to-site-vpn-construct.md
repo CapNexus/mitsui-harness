@@ -48,3 +48,4 @@ PR and test output.
 
 - 2026-11-19: created
 - 2026-12-01: done (Infrastructure PR #9 approved by Soma and merged, f4ca33f)
+- 2026-12-03: Mitsui set single IKE/IPsec values (InfoSec Q4): IKEv2, AES-256-GCM, SHA2-384, DH group 20, 8 h / 1 h lifetimes. `lib/network/vpn-config.ts` at Infrastructure `d3fdae8` still offers AES256 and AES256-GCM-16, SHA2-256 and SHA2-384, DH 20 and 21; lifetimes already match. Narrowing the lists is tracked in F03-S05 criterion 4. This story stays done.

@@ -29,13 +29,17 @@ Rules:
 | `load_window` | DEP-12 | `01:00-04:00 America/Chicago` (example only) | placeholder |
 | `load_blackout_dates` | DEP-04, DEP-12 | `TBD` | placeholder |
 | `crosswalk_rules` | DEP-13 | `config/crosswalk.yaml` | placeholder |
-| `masked_column` | DEP-16 | `TBD (use a dummy column in the sandbox)` | placeholder |
-| `classification_rules` | DEP-16 | `TBD` | placeholder |
+| `masked_column` | DEP-16 | `TBD (use a dummy column in the sandbox; demonstration column to be approved by Matt Schiefelbein)` | placeholder |
+| `classification_rules` | DEP-16 | `MEPWELL: Internal; SDEDBPROD: Internal; MEPS_ARIES: Internal; no confidential or sensitive data; nothing outside approved_table_list reaches the model` (InfoSec Q6, Q8, 2026-12-03) | set |
 | `sme_descriptions_file` | DEP-17 | `config/descriptions.yaml` (Appendix E2) | placeholder |
 | `question_set_file` | DEP-21 | `config/questions.yaml` | placeholder |
 | `pilot_users` | DEP-22 | `TBD (about 15)` | placeholder |
-| `alarm_distribution_list` | DEP-24 | `TBD` | placeholder |
-| `log_reader_principals` | DEP-24 | `TBD` | placeholder |
+| `alarm_distribution_list` | DEP-24 | `AWSMEP-Management@mitsui-ep.com` (InfoSec Q9, 2026-12-03) | set |
+| `log_reader_principals` | DEP-24 | `TBD (Entra group behind AWSMEP-Management@mitsui-ep.com; InfoSec Q9 requires a named Entra group)` | placeholder |
+| `log_retention_bedrock_invocation` | DEP-24 | `until 90 days after POC end, then delete` (InfoSec Q9, 2026-12-03) | set |
+| `log_retention_audit` | DEP-24 | `POC plus 1 year after POC end` for CloudTrail, AgentCore Observability and DMS logs (InfoSec Q9, 2026-12-03) | set |
+| `claude_desktop_users` | DEP-20 | `Noah Jackson` (others to be added) | placeholder |
+| `entra_client_token_lifetime_max` | DEP-15 | `1 hour`, MFA required (InfoSec Q11, 2026-12-03) | set |
 | `entra_tenant_id` | DEP-14 | `TBD` | placeholder |
 | `entra_issuer_url` | DEP-14 | `TBD (sandbox: any OIDC provider)` | placeholder |
 | `wda_api_audience` | DEP-14 | `TBD` | placeholder |
@@ -45,11 +49,16 @@ Rules:
 | `access_matrix_file` | DEP-16 | `config/access-matrix.yaml` (Appendix E3) | placeholder |
 | `s3_tables_namespace` | none | `wda` (proposed default) | placeholder |
 | `geometry_lob_max_kb` | DEP-11 | `64` (unvalidated example DMS limited-LOB cap for shape columns; not evidence that source LOBs fit, validate before real loads) | placeholder |
-| `bedrock_model_id` | DEP-06 | `TBD (Claude Sonnet-class inference profile)` | placeholder |
+| `bedrock_model_id` | DEP-06 | Claude Opus 5.5 (default) and Claude Sonnet 5.5 (comparison), US cross-Region inference profile only; Claude Fable 5.x not used (InfoSec Q7, 2026-12-03). Exact profile IDs to be recorded once a Converse call succeeds (RAID I-16) | set |
 | `codeconnections_connection_arn` | DEP-25 | `TBD (connection to MEPUSA.ghe.com; not used by F02-S09 after RAID D-16; only for the existing F02-S12 Code pipeline, RAID I-12, I-14)` | placeholder |
 | `github_oidc_issuer_url` | DEP-25 | `https://token.actions.mepusa.ghe.com` (verified 2026-12-02 from the live discovery document; subject format and IDs in F02-S09) | set |
 | `palo_alto_device_model` | DEP-07 | `PA-1410, PAN-OS 11.2.10-h7` | set |
 | `palo_alto_bgp_asn` | DEP-07 | `TBD (only if routing is BGP)` | placeholder |
+| `vpn_ike_version` | DEP-07 | `ikev2` (InfoSec Q4, 2026-12-03) | set |
+| `vpn_ipsec_encryption` | DEP-07 | `AES-256-GCM` (phase 1 and 2; single value) | set |
+| `vpn_ipsec_integrity` | DEP-07 | `SHA2-384` (single value) | set |
+| `vpn_dh_group` | DEP-07 | `20` (single value) | set |
+| `vpn_phase1_lifetime_s` / `vpn_phase2_lifetime_s` | DEP-07 | `28800` / `3600` | set |
 | `onprem_dns_servers` | DEP-07 | `TBD (only if SQL Servers are given by name)` | placeholder |
 | `endpoint_az_count` | none | `1` (cost estimate; DMS subnets still span 2 AZs) | placeholder |
 | `dms_min_capacity_dcu` | none | `2` (offline example per DMS replication config; not an approved live setting) | placeholder |
@@ -75,9 +84,11 @@ Notes on values:
   Whether 1433 is a fixed-port configuration, and whether the sources are reachable, have
   not been tested (F03-S06, F04-S09).
 
-## Limits (proposed, Feature List Section 6)
+## Limits (Feature List Section 6)
 
-| Parameter | Proposed default |
+InfoSec Q7 (2026-12-03) approved Bedrock use on the condition that these limits (Appendix B of the InfoSec review questions) stay in place. Raising any of them needs a new email approval from Matt Schiefelbein (RAID D-17).
+
+| Parameter | Approved value |
 |---|---|
 | `limit_list_tables_rows` | 200 |
 | `limit_describe_columns_rows` | 300 |

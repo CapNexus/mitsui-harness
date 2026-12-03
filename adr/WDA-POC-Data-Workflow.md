@@ -2,23 +2,25 @@
 
 Mitsui E&P USA and CapNexus, SOW Mitsui.CapNexus.SOW2026001.
 
-This document describes how data and identity move through the Well Data Assistant POC. It pairs with the architecture diagram [WDA-POC-Architecture.drawio](WDA-POC-Architecture.drawio). Step IDs (D1 to D8, Q1 to Q9, C1, I1 to I3, A1 to A2) are the same in both files.
+Version 0.3, Thu Dec 3, 2026. Status: InfoSec review answered and approved on Dec 3 by Matt Schiefelbein and Noah Jackson (WDA-POC-InfoSec-Review-Questions). Matt Schiefelbein approves security questions from now on, by email.
+
+This document describes how data and identity move through the Well Data Assistant POC. It pairs with the architecture diagram (WDA-POC-Architecture). Step IDs (D1 to D8, Q1 to Q9, C1, I1 to I3, A1 to A2) are the same in both documents. Related documents: InfoSec review questions (WDA-POC-InfoSec-Review-Questions) and model selection recommendation (model-selection-recommendation).
 
 ## 1. Sources and assumptions
 
-Sources: the signed SOW, the Kickoff Agenda, the Client Dependencies and Sharing Strategy (rev 1.6), and the task list under `task-list/`.
+Sources: the InfoSec review answers of Thu Dec 3, the signed SOW, the Kickoff Agenda, the Client Dependencies and Sharing Strategy (rev 1.6), the CapNexus task list, dependency register and parameter list, and the delivery plan of Wed Dec 2.
 
-Where the documents differ, this file follows the task list. The one exception is the unattended-load window: it is Mon Dec 14 to Fri Dec 25 (decided Nov 17, matching the Dependencies document). The task list was updated to match.
+Where the documents differ, this file follows the task list as replanned on Dec 2. The unattended-load window is Mon Dec 14 to Fri Dec 25 (decided Nov 17, matching the Dependencies document).
 
-Assumptions made where the sources are silent. Please correct any that are wrong:
+Assumptions and proposed values. Please correct any that are wrong:
 
 | # | Assumption | Basis |
 |---|---|---|
-| 1 | The compute behind the four MCP tools, and behind the Teams bot messaging endpoint, is not named in the SOW. The diagram shows them as boxes without a service icon. | SOW names AgentCore Gateway, Runtime and Policy only. |
-| 2 | The load step from the S3 staging bucket into S3 Tables uses Athena or Glue, whichever the Data & Platform Engineer picks. | Dependencies doc, finding 3. |
-| 3 | Row limit and timeout values enforced by AgentCore Policy are not set yet, so none are shown. | SOW says "row limits and timeouts" without numbers. |
-| 4 | Daily load window is not agreed. The 1:00 to 4:00 AM Central example is only an example. | Open item 4.5. |
-| 5 | The SDEDBPROD approach (compress to state 0, or versioned `_evw` views) is undecided and has no owner. Both are shown. | Open item 4.4. |
+| 1 | The four MCP tools run as AWS Lambda functions in private subnets behind the AgentCore Gateway. The compute behind the Teams bot messaging endpoint is not chosen yet, so the diagram shows it as a box without a service icon. | SOW names AgentCore Gateway, Runtime and Policy only. Tool design in the task list. |
+| 2 | The load step from the S3 staging bucket into S3 Tables uses Athena or Glue, whichever the Data & Platform Engineer picks. The choice is recorded in the code repository. | Dependencies doc, finding 3. |
+| 3 | Approved row limits, enforced by AgentCore Policy and the tools: `list_tables` 200 rows, `describe_columns` 300 rows, `sample_rows` 10 by default and 50 at most, `run_select` 1,000 rows. Timeouts: 10 seconds for list, describe and sample, 30 seconds for `run_select`, 55 seconds per question. Athena stops any query that scans more than 10 GB. These are configuration settings. InfoSec approved model use on the condition that they stay in place (Q7), so a change needs a new email approval. | SOW says "row limits and timeouts" without numbers. Same values as Appendix B of the InfoSec review questions. |
+| 4 | Daily load window is not agreed. The 1:00 to 4:00 AM Central example is only an example. | Open item 4.5 (DEP-12). |
+| 5 | The SDEDBPROD approach (compress to state 0, or versioned `_evw` views) is still undecided. Noah Jackson is the interim owner and no GIS admin is named. The build supports both approaches through one setting. Until the decision is made, SDEDBPROD is left out of the daily load and an SDEDBPROD-skipped alarm is raised; MEPWELL and MEPS_ARIES still load. | Open item 4.4 (DEP-11), due Mon Nov 23, overdue. |
 
 ## 2. Data end to end
 
@@ -65,14 +67,14 @@ flowchart LR
 
 | Step | What happens | Control |
 |---|---|---|
-| D1 | DMS reads the approved tables with a SQL-authenticated, read-only login (`db_datareader`, `VIEW DATABASE STATE`, `VIEW DEFINITION`). | No `sysadmin` or `db_owner`. Credentials sit in Secrets Manager, encrypted with a customer-managed KMS key. |
-| D2 | Traffic crosses the site-to-site VPN (two IPsec tunnels, Palo Alto on the Mitsui side). | Firewall allows only the DMS subnet, to a fixed TCP port per instance (default 1433). |
+| D1 | DMS reads the approved tables with a SQL-authenticated, read-only login (`db_datareader`, `VIEW DATABASE STATE`, `VIEW DEFINITION`) over an encrypted connection (TLS required). | No `sysadmin` or `db_owner`. Mitsui DBAs create the login, and a Mitsui person enters the password into Secrets Manager; CapNexus never sees it. Secrets are encrypted with the Mitsui customer-managed KMS key. |
+| D2 | Traffic crosses the site-to-site VPN (two IPsec tunnels, Palo Alto PA-1410 on the Mitsui side). | Firewall allows only the DMS subnet, to TCP 1433 on SQL Server 172.18.1.245, the one instance that holds all three databases. IPsec set by Mitsui: IKEv2, AES-256-GCM, SHA2-384, DH group 20, phase 1 lifetime 8 hours, phase 2 lifetime 1 hour (InfoSec Q4). Approved by InfoSec with tunnel logs kept for the POC and the VPN disabled at POC end unless Mitsui keeps it (Q3). |
 | D3 | The virtual private gateway routes to the DMS replication instance. | Only the DMS subnet has a route to the VPN. The assistant has no network path to the databases. |
-| D4 | DMS writes CSV or Parquet to a regular S3 bucket. | DMS cannot write directly to S3 Tables, so this staging step is required. |
-| D5 | A Glue or Athena job loads the approved tables from staging into S3 Tables. | Row counts are compared with the source after every load. A partial-load alarm covers DMS marking a dropped load as complete. |
+| D4 | DMS writes CSV or Parquet to a regular S3 bucket. | DMS cannot write directly to S3 Tables, so this staging step is required. The bucket is encrypted with the Mitsui customer-managed KMS key. |
+| D5 | A Glue or Athena job loads the approved tables from staging into S3 Tables. | Only tables on the signed approved-table list are selected, by exact name. Row counts are compared with the source after every load. A partial-load alarm covers DMS marking a dropped load as complete. |
 | D6 | Tables are written with lowercase table and column names. | A source-to-target name mapping table is kept. Lake Formation and Glue require lowercase. |
 | D7 | The tables are registered in the Glue Data Catalog with SME-written table and column descriptions. | The `describe_columns` tool reads these descriptions, so they drive SQL quality. |
-| D8 | Lake Formation grants access by Entra group and masks at least one column. | Matrix signed off by Noah Jackson (tables) and Matt Schiefelbein (groups). |
+| D8 | Lake Formation grants access by Entra group and masks at least one column. | Matrix signed off by Noah Jackson (tables) and Matt Schiefelbein (groups). All three databases are classed Internal, with no confidential or sensitive data (InfoSec Q6). The masked column is a demonstration column proposed by CapNexus and approved by Matt Schiefelbein by email (DEP-16, due Fri Dec 4). |
 
 ## 3. Daily load run
 
@@ -89,10 +91,10 @@ sequenceDiagram
     participant JOB as Glue or Athena load job
     participant S3T as S3 Tables and Glue Catalog
     participant CW as CloudWatch alarms
-    participant DBA as Mitsui DL and CapNexus on-call
+    participant DBA as Mitsui alarm list and CapNexus on-call
 
     GIS->>SQL: Compress geodatabase to state 0 (or expose versioned views)
-    Note over GIS,SQL: Open decision. Must finish before the load window starts.
+    Note over GIS,SQL: Open decision (DEP-11). Until decided, SDEDBPROD is skipped.
     SCH->>DMS: Start full-load task inside the window
     DMS->>SQL: Read approved tables (read-only login, over VPN)
     SQL-->>DMS: Rows
@@ -115,7 +117,7 @@ sequenceDiagram
 Rules for the unattended window (task list, Week 4 and Week 5):
 
 - No manual loads and no source or VPN maintenance from Mon Dec 14 to Fri Dec 25. Mitsui DBAs and the network team are told in advance.
-- Stable daily load by Fri Dec 11 is a hard target, and Dec 7 to Dec 11 is for stabilizing it.
+- The first full load must land by about Mon Dec 7. Stable daily load by Fri Dec 11 is a hard target, and Dec 7 to Dec 11 is for four clean scheduled runs and stabilizing.
 - The load pipeline is frozen from Dec 14. Only fixes for a failed load are allowed.
 - Fri Dec 25 is a holiday and the load still runs. On Thu Dec 24 the DMS task history and alarm history for Dec 14 to Dec 24 are exported as acceptance evidence. The Dec 25 run is checked on the next business day and added.
 
@@ -123,12 +125,13 @@ Rules for the unattended window (task list, Week 4 and Week 5):
 
 ```mermaid
 flowchart TD
-    A["Load window opens"] --> B{"SDEDBPROD current?<br/>compressed to state 0<br/>or versioned views"}
-    B -- "No" --> B1["Skip SDEDBPROD<br/>raise alarm to GIS admin"]
-    B -- "Yes" --> C["DMS full load of 3 databases"]
-    B1 --> C
+    A["Load window opens"] --> B{"SDEDBPROD approach decided<br/>and data current?<br/>compressed to state 0<br/>or versioned views"}
+    B -- "No, or undecided" --> B1["Skip SDEDBPROD<br/>raise SDEDBPROD-skipped alarm"]
+    B -- "Yes" --> C["DMS full load of<br/>MEPWELL, MEPS_ARIES<br/>and SDEDBPROD"]
+    B1 --> C2["DMS full load of<br/>MEPWELL and MEPS_ARIES"]
+    C2 --> D
     C --> D{"DMS task<br/>completed?"}
-    D -- "No" --> X["Partial-load alarm<br/>email to Mitsui DL"]
+    D -- "No" --> X["Partial-load alarm<br/>email to Mitsui alarm list"]
     D -- "Yes" --> E["Load staged files into S3 Tables"]
     E --> F{"Row counts match<br/>source?"}
     F -- "No" --> X
@@ -150,7 +153,7 @@ sequenceDiagram
     participant AB as Azure Bot Service (single tenant)
     participant WAF as AWS WAF and bot endpoint
     participant RT as AgentCore Runtime (assistant)
-    participant BR as Bedrock Claude with Guardrails
+    participant BR as Claude on Bedrock (US profile, Guardrails)
     participant GW as AgentCore Gateway
     participant POL as AgentCore Policy
     participant TL as MCP tools
@@ -193,6 +196,8 @@ The assistant uses the four read-only tools in the usual order:
 3. `sample_rows` checks values and formats.
 4. `run_select` runs the final SQL on Athena. Cross-database questions join MEPWELL, SDEDBPROD and MEPS_ARIES on well identifiers using the MEPWELL crosswalk tables.
 
+What reaches the model: the question, the assistant's fixed instructions, and the tool results for data the asking user may see (table names, column descriptions, sample rows and query results), within the row limits in assumption 3. Appendix B of the InfoSec review questions lists each step. All model calls use the US cross-Region inference profile, so requests are processed in US Regions only. InfoSec approved this flow on Dec 3 (Q7) for Claude Opus 5.5 (default) and Claude Sonnet 5.5 (comparison), with the row limits in assumption 3. Claude Fable 5.x is not used. Another model provider or Region needs a new review.
+
 ## 5. IT/PMO access from Claude Code and Claude Desktop
 
 IT/PMO users reach the same Gateway tools directly, under their own sign-in. The Teams bot and the assistant runtime are not involved.
@@ -224,7 +229,7 @@ sequenceDiagram
     CL-->>IT: Answer built by the user's Claude client
 ```
 
-Open item: for Claude Desktop remote connectors, requests may come from Anthropic's cloud. If so, the Gateway must be reachable from the internet and protected by the JWT authorizer. Mitsui InfoSec decides on the connection method (item 8.1, Week 3 and Week 4). Rows returned by the tools reach the Claude client and its model provider, which InfoSec must accept.
+Decided Dec 3 (InfoSec Q11, DEP-20). Claude Code is approved for members of `sg-wda-itpmo-tools` on Mitsui-managed laptops, configured to use Claude on Amazon Bedrock, so model traffic stays under the Q7 approval. Claude Desktop is approved for named users on the Mitsui Claude Team plan, connecting to the Gateway as a custom connector; Mitsui accepts that those sessions are processed by Anthropic under the Team plan's commercial terms, which exclude training on Mitsui data. Personal Claude accounts (Free, Pro, Max) must not connect. Conditions: the same tools, row limits and Lake Formation permissions as Teams; the Gateway is internet-reachable only for these clients and accepts only WDA-API tokens issued to `sg-wda-itpmo-tools` members, with AWS WAF and a per-user rate limit; WDA-Clients access tokens last 1 hour or less and sign-in requires MFA; the Development Partner Program stays off; Claude Desktop conversations stay in the Team plan, and the Gateway logs user, tool call, SQL and result size. Still open: the named Claude Desktop user list (Noah Jackson so far).
 
 ## 6. Identity and permission flow
 
@@ -233,7 +238,7 @@ Open item: for Claude Desktop remote connectors, requests may come from Anthropi
 ```mermaid
 flowchart LR
     subgraph MITSUI["Mitsui Entra ID (Matt Schiefelbein)"]
-        G["Security groups<br/>sg-wda-users-well, -geo, -econ<br/>sg-wda-econ-sensitive<br/>sg-wda-itpmo-tools"]
+        G["Security groups<br/>sg-wda-users-well, -geo, -econ<br/>sg-wda-econ-sensitive<br/>sg-wda-itpmo-tools<br/>sg-wda-admins<br/>sg-wda-capnexus-engineers"]
         APP["App registrations<br/>WDA-API, WDA-TeamsBot, WDA-Clients"]
     end
     subgraph MGMT["AWS management account"]
@@ -254,9 +259,9 @@ flowchart LR
     ATH --> LF
 ```
 
-SCIM does not sync nested groups, so group membership must be flat. The identity source is switched once, in one session (Tue Dec 1 in the task list).
+SCIM does not sync nested groups, so group membership must be flat. The identity source is switched once, in one session with Matt Schiefelbein. The planned Entra sessions (Nov 24 and Nov 30) did not take place; the session is being booked for Thu Dec 3 or Fri Dec 4 (DEP-14). It also covers the tenant ID, issuer URL, WDA-API audience, the three app registrations and test users A, B and C.
 
-Fallback (SOW Assumption 8): if the signed-in user cannot be carried through to Athena within the POC, the pilot runs on permissions by Entra group. The user is then logged at the application layer so every question still traces to a named person. Noah Jackson must accept this fallback in writing.
+Fallback (SOW Assumption 8): if the signed-in user cannot be carried through to Athena within the POC, the pilot runs on permissions by Entra group. The user is then logged at the application layer so every question still traces to a named person. Noah Jackson must accept this fallback in writing. CapNexus proposes building with the group fallback as the default and keeping full identity propagation behind a setting, to be switched on if the identity test succeeds (DEP-27, open).
 
 ### 6.2 What each test user sees
 
@@ -319,49 +324,70 @@ flowchart LR
 
 Handling notes:
 
-- Logs are encrypted with the customer-managed KMS key. Retention uses AWS defaults (kickoff decision).
-- Bedrock invocation logs contain question text and result rows, so they count as business data. Mitsui InfoSec decides who may read them (item 10.1).
+- Logs are encrypted with the Mitsui customer-managed KMS key. Retention set by InfoSec (Q9): Bedrock invocation logs are kept until 90 days after the POC ends, then deleted; CloudTrail, AgentCore Observability and DMS logs are kept for the POC and 1 year after it ends.
+- Bedrock invocation logs contain question text and result rows, so they count as business data. InfoSec approved storing full prompts and responses (Q9). Readers of the logs and alarm emails: AWSMEP-Management@mitsui-ep.com. Log access is granted through a named Entra group (group name still to come from Matt Schiefelbein), and access to the log bucket is logged by CloudTrail.
 - The CloudWatch dashboard reports latency, errors and throttling. The latency report supports the 60-second criterion.
 
 ## 8. Data readiness timeline
 
-Dates follow the task list. Week 6 is test-only.
+Dates follow the task list as replanned on Wed Dec 2. Items before Dec 3 that slipped are shown at their new dates. Week 6 is test-only.
 
 ```mermaid
 gantt
-    title Data and access readiness (Nov 16 to Dec 25, 2026)
+    title Data and access readiness (replanned Dec 2, 2026)
     dateFormat YYYY-MM-DD
     axisFormat %b %d
     section Foundation
-    Control Tower and POC account       :a1, 2026-11-16, 5d
-    VPN and read-only SQL logins        :a2, 2026-11-16, 5d
+    Control Tower and POC account (done)      :done, a1, 2026-11-16, 5d
+    AWS stacks written, VPN included (done)    :done, a2, 2026-11-23, 8d
+    First baseline deploy to POC account       :a4, 2026-12-03, 2d
+    VPN finish with Mitsui network team        :a3, 2026-12-03, 2d
+    section Approvals
+    InfoSec reviewer named (done)              :done, milestone, p1, 2026-12-03, 0d
+    InfoSec data-copy approval (done)          :done, milestone, p2, 2026-12-03, 0d
+    Approved table list and logins             :milestone, p3, 2026-12-04, 0d
+    InfoSec model, logs, bot, clients (done)   :done, p4, 2026-12-03, 1d
     section Data load
-    DMS setup and first full loads      :b1, 2026-11-23, 3d
-    Approved table list signed off      :milestone, b2, 2026-11-27, 0d
-    Schedule daily load                 :b3, 2026-12-01, 1d
-    Four consecutive daily loads        :b4, 2026-12-01, 4d
-    Unattended-load window              :crit, b5, 2026-12-14, 12d
+    First full loads                           :b1, 2026-12-05, 3d
+    Four clean scheduled runs, stabilize       :b2, 2026-12-07, 5d
+    Stable daily load                          :milestone, b3, 2026-12-11, 0d
+    Unattended-load window                     :crit, b4, 2026-12-14, 12d
     section Governance and identity
-    Glue Catalog and SME descriptions   :c1, 2026-11-30, 11d
-    Entra federation and token issuer   :c2, 2026-12-01, 2d
-    Lake Formation and masking          :c3, 2026-12-02, 3d
+    Glue Catalog and SME descriptions          :c1, 2026-12-03, 8d
+    Entra session and federation               :c2, 2026-12-03, 2d
+    Lake Formation and masking                 :c3, 2026-12-03, 6d
     section Assistant and access
-    MCP tools behind Gateway            :d1, 2026-12-02, 3d
-    Assistant on AgentCore Runtime      :d2, 2026-12-07, 2d
-    Teams bot and Claude clients        :d3, 2026-12-08, 2d
+    MCP tools behind Gateway                   :d1, 2026-12-03, 6d
+    Assistant on AgentCore Runtime             :d2, 2026-12-07, 2d
+    Teams bot and Claude clients               :d3, 2026-12-08, 2d
     section Validation
-    Evaluation, permission and latency tests :e1, 2026-12-14, 5d
-    UAT, acceptance and handover        :e2, 2026-12-21, 4d
+    Evaluation, permission and latency tests   :e1, 2026-12-14, 5d
+    UAT, acceptance and handover               :e2, 2026-12-21, 4d
 ```
 
 ## 9. Open items that change the data flow
 
-| Item | Effect on the flow | Needed by | Owner |
-|---|---|---|---|
-| SDEDBPROD approach and owner (item 4.4) | Decides whether DMS reads base tables or `_evw` views. Without it the AWS copy can be stale. | Before first load, Mon Nov 23 | Noah Jackson (on hold, no owner) |
-| Daily load window and blackout periods (item 4.5) | Sets the DMS schedule and the GIS compress timing. | Week 2 | Noah Jackson, DBAs |
-| Masked column and classification rules (item 6.2) | Defines the Lake Formation data filter at step D8 and the User A/B/C results. | Week 3 | Noah Jackson, Matt Schiefelbein |
-| TDE or other source restrictions, mixed-mode authentication (items 4.1, 4.2) | DMS needs SQL-authenticated logins. A Windows-only instance needs a restart and change window. | Week 1 | DBAs |
-| Identity propagation to Athena (SOW Assumption 8) | If it fails, permissions are by Entra group with user logging in the application. | Week 3 | Solution Architect |
-| Claude Desktop connection method (item 8.1) | May require the Gateway to be internet-reachable. | Week 3 to Week 4 | Mitsui InfoSec |
-| Geometry storage and largest shape size (item 4.4) | Shape columns copy as text only where DMS supports the type. Limited-LOB mode with a size cap can truncate very large shapes. | Week 2 | GIS admin |
+Status as of Thu Dec 3, 2026.
+
+| Item | Effect on the flow | Needed by | Owner | Status |
+|---|---|---|---|---|
+| InfoSec review and data-copy approval (DEP-05) | No data leaves the data center until the approved tables are approved for copy. Model use, logs, the bot endpoint and Claude clients also need approval. | Reviewer Thu Dec 3; data copy Fri Dec 4; rest Dec 7 to Dec 14 (InfoSec questions Q1 to Q12) | Noah Jackson (names reviewer), Mitsui InfoSec | Approved Dec 3 (Q1 to Q12) by Matt Schiefelbein and Noah Jackson. Copy approved in advance for every table on the list. Matt Schiefelbein approves later changes by email. |
+| Approved table list and inventory scripts A1, A3, A4 (DEP-10, DEP-08) | Decides which tables DMS copies (D1, D5). Nothing outside the list is copied. | Fri Dec 4 (was Nov 27) | Noah Jackson, DBAs | Open, overdue. The copy of the listed tables is already approved (Q5). |
+| Read-only SQL logins (DEP-09), TDE or other source restrictions, mixed-mode authentication (items 4.1, 4.2) | DMS needs SQL-authenticated logins. A Windows-only instance needs a restart and change window. | Fri Dec 4 | DBAs | Open. Login terms approved (Q5); logins not yet created. |
+| VPN finish (DEP-07) and change request (DEP-04) | IKE/IPsec settings received (Q4). Still needed: static-IP confirmation and DNS decision. Connectivity to 172.18.1.245:1433 is not yet tested. | Thu Dec 3 call | Matt Schiefelbein | In progress |
+| SDEDBPROD approach and owner (item 4.4, DEP-11) | Decides whether DMS reads base tables after a compress to state 0, or `_evw` views. Until decided, SDEDBPROD is skipped (section 3). | Was Mon Nov 23 | Noah Jackson (interim), GIS admin not named | Open, overdue |
+| Geometry storage and largest shape size (item 4.4) | Shape columns copy as text only where DMS supports the type. Limited-LOB mode with a size cap (example 64 KB, not validated) can truncate very large shapes. | Before SDEDBPROD is loaded | GIS admin | Open |
+| Daily load window and blackout periods (item 4.5, DEP-12) | Sets the DMS schedule and the GIS compress timing. | Before scheduled runs, Mon Dec 7 | Noah Jackson, DBAs | Open |
+| Masked column and classification rules (item 6.2, DEP-16) | Defines the Lake Formation data filter at step D8 and the User A/B/C results. | Fri Dec 4 | Noah Jackson, Matt Schiefelbein | Classification answered (Q6, all Internal). Masked column open: demonstration column for Matt Schiefelbein to approve. |
+| Entra groups, app registrations and test users (DEP-14) | Needed for steps I1 to I3, the Gateway authorizer and the permission tests. | Session Thu Dec 3 or Fri Dec 4 | Matt Schiefelbein | Open |
+| Identity propagation to Athena (SOW Assumption 8, DEP-27) | If it fails, permissions are by Entra group with user logging in the application. Group fallback proposed as the build default. | Wed Dec 2; written acceptance by Fri Dec 4 | Solution Architect (test), Noah Jackson (accepts fallback) | Open |
+| Log retention, log readers and alarm recipients (item 10.1, DEP-24) | Sets retention and access for the audit logs in section 7. | Mon Dec 7 | Mitsui InfoSec | Answered (Q9). Entra group for log readers still to come. |
+| Claude Desktop connection method (item 8.1, DEP-20) | May require the Gateway to be internet-reachable. | Wed Dec 9 | Mitsui InfoSec | Approved (Q11). Claude Desktop user list still open. |
+
+## Change log
+
+| Date | Version | Change |
+|---|---|---|
+| 2026-11-19 | 0.1 | First version. |
+| 2026-12-03 | 0.2 | Aligned with the InfoSec review questions and the Dec 2 replan: proposed row limits and timeouts (assumption 3); tool compute named; SDEDBPROD shown as still undecided, with the skip behaviour in the load flow; single SQL Server instance, TLS and credential handling in D1 and D2; model data flow and US inference profile in section 4; Entra session and identity fallback status; log retention and readers pending InfoSec; timeline replanned; open items updated with owners, dates and status. |
+| 2026-12-03 | 0.3 | Recorded the InfoSec answers approved by Matt Schiefelbein and Noah Jackson: row limits approved (assumption 3); IPsec settings and VPN conditions (D2); classification and demonstration masked column (D8); approved models (section 4); Claude Code and Claude Desktop decision (section 5); log retention and readers (section 7); approvals done in the timeline; section 9 status updated. |

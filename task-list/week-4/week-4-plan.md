@@ -22,16 +22,16 @@ Dates: Dec 7 to Dec 11
 | [ ] | CapNexus Integration & Test Engineer | Deploy the bot messaging endpoint with Bot Framework JWT validation and AWS WAF (web application firewall). Set it in the Azure Bot resource (item 7.1). |
 | [ ] | CapNexus Integration & Test Engineer | Run Test in Web Chat. Then install the app in the pilot channel and test with a Mitsui test user. |
 | [ ] | CapNexus AI Engineer | Format Teams answers as a short table plus the SQL. Check the 60-second response target. |
-| [ ] | Solution Architect | Send the connection-method options for Claude Code and Claude Desktop to InfoSec (item 8.1). |
+| [x] | Solution Architect | Send the connection-method options for Claude Code and Claude Desktop to InfoSec (item 8.1). Done early: approved Dec 3 (InfoSec Q11, DEP-20). |
 
 ## Wed 2026-12-09: Claude Code and Claude Desktop
 
 | Done | Owner | Task |
 |---|---|---|
-| [ ] | CapNexus AI Engineer | Configure the pre-registered WDA-Clients app and the Gateway access for Claude Code and Claude Desktop (Entra has no dynamic client registration). |
+| [ ] | CapNexus AI Engineer | Configure the pre-registered WDA-Clients app and the Gateway access for Claude Code and Claude Desktop (Entra has no dynamic client registration). Per InfoSec Q11: only sg-wda-itpmo-tools members, MFA, access tokens 1 hour or less, WAF and a per-user rate limit; Claude Code on Mitsui-managed laptops using Claude on Bedrock; Claude Desktop only on the Mitsui Claude Team plan as a custom connector, never personal accounts. |
 | [ ] | CapNexus Integration & Test Engineer | Test sign-in from a Mitsui-managed laptop. Record Conditional Access or proxy problems and send them to Matt Schiefelbein. |
 | [ ] | Noah Jackson (Mitsui) | Due: IT/PMO (information technology and project management office) user list and device readiness (items 8.1, 8.2). |
-| [ ] | Data & Platform Engineer | Add observability: latency, error and throttling dashboards, and alarm routing to the Mitsui distribution list (item 10.1). |
+| [ ] | Data & Platform Engineer | Add observability: latency, error and throttling dashboards, and alarm routing to AWSMEP-Management@mitsui-ep.com (item 10.1, InfoSec Q9). Set log retention: Bedrock invocation logs until 90 days after POC end; CloudTrail, AgentCore Observability and DMS logs for the POC plus 1 year. |
 
 ## Thu 2026-12-10: Descriptions, question set and test environment
 
@@ -55,7 +55,7 @@ Dates: Dec 7 to Dec 11
 ## Exit criteria
 
 - [ ] Assistant answers a question in the Teams pilot channel with a table and the SQL
-- [ ] IT/PMO connection method approved and a test question works from Claude Code and Claude Desktop
+- [ ] IT/PMO connection method approved (done Dec 3, InfoSec Q11) and a test question works from Claude Code and Claude Desktop
 - [ ] SME descriptions loaded for all tables used in the question set
 - [ ] Question set frozen and pilot users named
 - [ ] Core build delivered to the Mitsui test environment (UAT, user acceptance testing, starts)

@@ -55,5 +55,5 @@ Order: S02 first (S03, S04 and S05 build on it). S12 creates the Code repository
 
 - DEP-25 may already be resolved: Mitsui created `project-mep-AWS-Infrastructure` on `MEPUSA.ghe.com`. Confirm with Mitsui and set `repo_home_url`. AWS CodeConnections must support GitHub Enterprise Cloud with a data-residency (`ghe.com`) host; check this in F02-S09.
 - The cross-account role expires after 7 days and is deleted Fri Nov 20. Any management-account work after that (S11, Identity Center switch in F6) needs Identity Center access for CapNexus. Agree this with Noah before the role is deleted.
-- The Bedrock model ID is not chosen ("Claude is default"). F02-S08 needs one to test. Proposed new parameter `bedrock_model_id`.
+- Bedrock model chosen 2026-12-03 (InfoSec Q7): Claude Opus 5.5 default, Claude Sonnet 5.5 for comparison, US inference profile only; Claude Fable 5.x not used. `bedrock_model_id` is set.
 - Task list Thu Nov 19 says "TypeScript or Python with AWS CDK". F02-S02 needs one choice before it starts.

@@ -42,7 +42,7 @@ All alarms publish to one SNS topic, encrypted with the customer-managed KMS key
 
 | ID | Type | What the story needs | Placeholder used until resolved |
 |---|---|---|---|
-| DEP-24 | A | Mitsui distribution list address | CapNexus on-call address in `alarm_distribution_list` |
+| DEP-24 | A | Mitsui distribution list address. Received 2026-12-03: AWSMEP-Management@mitsui-ep.com (InfoSec Q9) | CapNexus on-call address in sandbox tests |
 
 ## Evidence
 
@@ -52,3 +52,4 @@ PR with passing tests and a screenshot of the test alarm email.
 
 - 2026-11-19: created
 - 2026-11-19: repo moved to project-mep-AWS-Code (ADR 0002: project infrastructure lives with the project)
+- 2026-12-03: Alarm distribution list received (InfoSec Q9): AWSMEP-Management@mitsui-ep.com, set in `alarm_distribution_list`.
