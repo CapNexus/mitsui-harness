@@ -6,7 +6,7 @@ tier: build
 executor: agent
 owner: Venkat
 repo: project-mep-AWS-Code
-status: ready
+status: done
 sow: D3
 due: 2026-11-24
 blocked_by: []
@@ -109,3 +109,4 @@ PR with passing unit tests and a generated mapping for the sandbox list.
 - 2026-12-02: SDEDBPROD selection and naming rules confirmed by Venkat. Recorded per-mode selection, unchanged MEPWELL and MEPS_ARIES, one table-level rename for selected views, failure on target-name collisions, exact names with object-scoped lowercase rules, the DMS `_` wildcard limitation, and the example list. Amended criterion 2, rewrote criterion 3, added criteria 5 to 10. Open questions Q1 to Q8 stay open. Status stays ready.
 - 2026-12-02: Venkat answered Q1 to Q8. Recorded the optional SDEDBPROD `versioning` field (missing means `unknown`), approved `_evw` rows as confirmed versioned, view names only from approved rows with `table-type: view`, `column-name: "%"` allowed when schema and table are exact, flagged objects (warn event and flagged list, exit 0), `_` wildcard warnings, case-insensitive `_evw` detection with exact names, `replication.ts` unchanged, and stack wiring left to a later story. Amended criteria 1, 5, 6 and 9, added criteria 11 and 12, removed the open questions. Status stays ready.
 - 2026-12-02: Venkat confirmed that in `evw_views` a versioned base table with no approved `_evw` row is skipped and flagged, and that `compress_state0` selects the approved base table. Clarified that a `_` wildcard warning reports both names, keeps the approved object selected and gives the unselected object no rule. Criterion 12 now requires an invalid `versioning` value to fail the generator, naming the row and value. Status stays ready.
+- 2026-12-03: done (submodule 63403bf)
