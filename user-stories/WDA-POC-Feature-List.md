@@ -412,6 +412,7 @@ Owner, "needed by" and SOW or doc item are in brackets. Steps are ordered and ca
 1. Mitsui names the InfoSec reviewer.
 2. Send the architecture summary and the data flow diagram (scheduled for Mon Nov 16 in the task list).
 3. Walk through the data classification of approved tables with data owners and get approval in writing.
+*Status 2026-12-03:* Resolved. Matt Schiefelbein and Noah Jackson approved the InfoSec review answers (Q1 to Q12). Matt is the security approver from now on, by email; Noah Jackson or Sean are backups (RAID D-17). Approved: VPN, daily copy of the listed tables, Claude on Bedrock (US profile), the Teams bot endpoint and the IT/PMO connection method, each with conditions. A design change needs a new email approval. Evidence: `evidence/infosec/approval-2026-12-03.md`.
 
 <a id="dep-23"></a>**DEP-23 Acceptance owner and UAT testers** (Noah Jackson; Week 6; item 9.4). *Why:* SOW deliverables are accepted by silence after 8 business days and need a named verifier per criterion. *Resolve:*
 1. Confirm Noah as signer (decided at kick-off).
@@ -437,6 +438,7 @@ Owner, "needed by" and SOW or doc item are in brackets. Steps are ordered and ca
 1. Ask for the IT operations owner and readout attendees by Dec 14.
 2. Schedule the readout and KT for Dec 24 (before the holiday).
 3. Ask for a keep, pause or tear-down decision at the readout.
+*Status 2026-12-03:* Teardown requirements set (InfoSec Q12): delete data, staging files and secrets within 30 days with a teardown report; keep or pause removes CapNexus access at handover. Still open: recipients, attendees, post-POC decision.
 
 ### AWS foundation
 
@@ -455,6 +457,7 @@ Owner, "needed by" and SOW or doc item are in brackets. Steps are ordered and ca
 3. Allow us-east-2 and us-west-2 in the Region-deny control for cross-region inference.
 4. Involve the AWS account team (Jack Bradham, Kim Sawyer) if quotas lag.
 5. Test a Claude call from the POC account in Week 1 or Week 2.
+*Status 2026-12-03:* Model choice approved (InfoSec Q7): Claude Opus 5.5 default, Claude Sonnet 5.5 for comparison, US inference profile only, no Claude Fable 5.x. Still open: account verification hold (RAID I-16) and quota.
 
 ### Network and source data
 
@@ -464,6 +467,7 @@ Owner, "needed by" and SOW or doc item are in brackets. Steps are ordered and ca
 3. Mitsui configures the device and allows only the DMS subnet to the SQL Server IPs and fixed ports.
 4. Validate both tunnels and run TCP tests on Mon Nov 23.
 5. If late, log the blocker with a date in the RAID log.
+*Status 2026-12-03:* IKE/IPsec values set by Mitsui (InfoSec Q4): IKEv2, AES-256-GCM, SHA2-384, DH group 20, 8 h and 1 h lifetimes. VPN design approved (Q3). Still open: static IP, DNS decision, connectivity test.
 
 <a id="dep-08"></a>**DEP-08 Source inventory, mixed-mode authentication and TDE** (DBAs via Noah; Week 1; items 4.1, 4.2). *Why:* DMS cannot use Windows authentication, and TDE or permission limits may block it. *Resolve:*
 1. Send Appendix A scripts (A1, A3, A4) to the DBAs on Mon Nov 16.
@@ -475,11 +479,13 @@ Owner, "needed by" and SOW or doc item are in brackets. Steps are ordered and ca
 1. DBAs run Appendix A2 (`db_datareader`, `VIEW DATABASE STATE`, `VIEW DEFINITION`, no `sysadmin` or `db_owner`).
 2. They send credentials through a secure channel.
 3. CapNexus stores them in Secrets Manager under the customer-managed KMS key and runs DMS test connection.
+*Status 2026-12-03:* Login terms approved (InfoSec Q5): as in data workflow D1, password entered by Mitsui, login disabled at POC end. Still open: logins created.
 
 <a id="dep-10"></a>**DEP-10 Approved table list** (Noah Jackson; end of Week 2, Fri Nov 27; item 4.3, Appendix E1). *Why:* limits what data is copied and drives the catalog and permissions. *Resolve:*
 1. Pre-fill Appendix E1 from the inventory.
 2. Review with data owners, including MEPWELL hub and crosswalk tables.
 3. Noah signs the list. Any later change goes through the RAID log.
+*Status 2026-12-03:* Copy approved in advance for every table on the list (InfoSec Q5); nothing outside the list reaches the model (Q8). Still open: the list itself.
 
 <a id="dep-11"></a>**DEP-11 SDEDBPROD approach and owner** (owner is Mitsui, decided Nov 17; the named person is still blank, and the approach is undecided; before first load Mon Nov 23; item 4.4). *Why:* without it the AWS copy of the geodatabase misses current edits. *Resolve:*
 1. Put the decision on the Nov 23 agenda with Noah.
@@ -513,6 +519,7 @@ Owner, "needed by" and SOW or doc item are in brackets. Steps are ordered and ca
 1. Get the list of policies and groups that apply.
 2. Test a sign-in from a managed laptop on Dec 9 (earlier if possible).
 3. Send problems to Matt with the failed sign-in log.
+*Status 2026-12-03:* InfoSec Q11 conditions: MFA on sign-in, WDA-Clients tokens 1 hour or less. Still open: Matt's Conditional Access policy list.
 
 <a id="dep-27"></a>**DEP-27 Identity propagation to Athena** (Solution Architect; test Wed Dec 2; SOW Assumption 8; risk 1). *Why:* per-user query identity in Athena and Lake Formation may not work within the POC. *Resolve:*
 1. Test with the trusted token issuer and an identity-aware Athena workgroup on Dec 2.
@@ -525,6 +532,7 @@ Owner, "needed by" and SOW or doc item are in brackets. Steps are ordered and ca
 1. Ask for the column and rules for royalty owner, lessor and other sensitive data on Nov 30.
 2. Pre-fill Appendix E3 with a proposal from the inventory.
 3. Noah and Matt sign by Fri Dec 4.
+*Status 2026-12-03:* Classification answered (InfoSec Q6): MEPWELL, SDEDBPROD and MEPS_ARIES are Internal, no confidential or sensitive data. Still open: a demonstration masked column, approved by Matt Schiefelbein by email.
 
 <a id="dep-17"></a>**DEP-17 SME table and column descriptions** (Noah Jackson, SMEs; Week 2 to Week 4; item 6.1). *Why:* descriptions drive SQL quality. *Resolve:*
 1. Pre-fill Appendix E2 from names and data types (Nov 25).
@@ -545,6 +553,7 @@ Owner, "needed by" and SOW or doc item are in brackets. Steps are ordered and ca
 1. Send connection options to InfoSec on Dec 8 (earlier if possible).
 2. Get a written decision that covers the data reaching Anthropic's cloud.
 3. Get the IT/PMO user list and device readiness by Dec 9.
+*Status 2026-12-03:* Connection method approved (InfoSec Q11): Claude Code on Mitsui-managed laptops using Claude on Bedrock; Claude Desktop on the Mitsui Claude Team plan as a custom connector; no personal accounts. Still open: the named Desktop user list.
 
 <a id="dep-21"></a>**DEP-21 SMEs and question set of about 30 questions** (Noah Jackson, SMEs; Week 1 to Week 4; items 9.1, 9.2). *Why:* the 80% criterion is judged by SMEs against this set. *Resolve:*
 1. Send the Deliverable 1 outline (about 7 per database and 9 joins).
@@ -561,6 +570,7 @@ Owner, "needed by" and SOW or doc item are in brackets. Steps are ordered and ca
 1. Get a list of who may read audit and Bedrock logs.
 2. Get the distribution list address for SNS.
 3. Send a test alarm on Dec 15 and get the recipients' confirmation.
+*Status 2026-12-03:* Answered (InfoSec Q9): full logging approved; Bedrock invocation logs kept until 90 days after POC end, other logs for the POC plus 1 year; alarms and log readers AWSMEP-Management@mitsui-ep.com. Still open: the Entra group for log readers.
 
 ---
 
@@ -613,7 +623,7 @@ These are my proposals, not documented decisions. Row and time values are starti
 - Why: WAF attaches to API Gateway REST APIs but not to Lambda function URLs, and the diagram requires WAF in front of the endpoint.
 - Note: see gap 8 for the VPC question.
 
-**AgentCore Policy limits (starting values).**
+**AgentCore Policy limits (approved 2026-12-03 as an InfoSec Q7 condition; a change needs a new email approval from Matt Schiefelbein).**
 
 | Tool | Row limit | Timeout | Other |
 |---|---|---|---|
@@ -631,7 +641,7 @@ Also set an Athena workgroup per-query data-scan cutoff of 10 GB (the largest da
 - Interface endpoints: single Availability Zone for the POC (high availability is out of scope).
 - Bedrock: keep `describe_columns` output short, use prompt caching for the system prompt and schema, and test a smaller Claude model for simple steps against the 80% target.
 - Athena: Parquet tables and the 10 GB per-query scan cutoff.
-- Keep default log retention. Run the teardown script after handover unless Mitsui chooses to keep the environment. The VPN, DMS and endpoints keep billing until then.
+- Log retention set by InfoSec Q9: Bedrock invocation logs until 90 days after POC end; CloudTrail, AgentCore Observability and DMS logs for the POC plus 1 year. Run the teardown script after handover unless Mitsui chooses to keep the environment. The VPN, DMS and endpoints keep billing until then.
 
 ## 7. Open questions for Mitsui and the team
 
@@ -639,6 +649,6 @@ Also set an Athena workgroup per-query data-scan cutoff of 10 GB (the largest da
 2. What are the daily load window and blackout periods? The window now has to hold through the holidays.
 3. Does Mitsui accept the Dec 24 export with a next-business-day check of the Dec 25 load?
 4. Is Entra P1 licensed, and does UPN equal primary email?
-5. Which column is masked, and what are the classification rules?
-6. Is Mitsui comfortable with the Claude Desktop internet-reachable Gateway path?
+5. Which column is masked, and what are the classification rules? Classification answered 2026-12-03 (InfoSec Q6: all Internal); masked column still open.
+6. Is Mitsui comfortable with the Claude Desktop internet-reachable Gateway path? Answered 2026-12-03: yes, on the Mitsui Claude Team plan, with conditions (InfoSec Q11).
 7. Who is the executive sponsor above Noah Jackson for escalations?

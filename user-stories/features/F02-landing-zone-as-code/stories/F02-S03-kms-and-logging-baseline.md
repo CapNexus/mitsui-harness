@@ -23,7 +23,7 @@ As Venkat (DevOps), I want one customer-managed KMS key that encrypts secrets an
 
 Used later by Secrets Manager (DEP-09 SQL credentials, F4), CloudWatch Logs and the audit trail (F12). See data workflow step D1 and Section 7.
 
-Out of scope: who may read the logs (DEP-24, F12).
+Out of scope: who may read the logs and retention (DEP-24, F12). InfoSec Q9 (2026-12-03) set them: log readers AWSMEP-Management@mitsui-ep.com through a named Entra group; Bedrock invocation logs until 90 days after POC end; CloudTrail, AgentCore Observability and DMS logs for the POC plus 1 year.
 
 ## Acceptance criteria
 
@@ -47,3 +47,4 @@ PR and test output in `project-mep-AWS-Infrastructure`.
 - 2026-11-19: created
 - 2026-11-24: done (approved in Studio)
 - 2026-11-24: done (submodule d317561)
+- 2026-12-03: InfoSec Q9 set log retention and readers (DEP-24). Applying them to the log groups and buckets is F12 work; this story stays done. Evidence: `user-stories/evidence/infosec/approval-2026-12-03.md`.

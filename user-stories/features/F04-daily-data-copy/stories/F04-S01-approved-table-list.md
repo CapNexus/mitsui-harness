@@ -23,7 +23,7 @@ As Venkat (DevOps), I want a signed list of the tables and views we may copy, in
 
 The list is Appendix E1 of the Dependencies doc. It lives as `config/approved-tables.yaml` (parameter `approved_table_list`). The DBAs return the inventory scripts (Appendix A, A3 and A4) as CSV. This story turns the CSV into a pre-filled list, flags unsupported columns, and gets it signed by the end of Week 2 (Fri Nov 27). The MEPWELL well hub and crosswalk tables must be on it, because every cross-database question joins through them.
 
-Out of scope: masking decisions (F7, DEP-16). The `Allowed groups` column stays empty until then.
+Out of scope: masking decisions (F7, DEP-16). The `Allowed groups` column stays empty until then. InfoSec Q6 (2026-12-03) classes MEPWELL, SDEDBPROD and MEPS_ARIES as Internal, with no confidential or sensitive data. InfoSec Q5 and Q8 approve the copy of every table on the signed list in advance, and nothing outside the list may be copied or sent to the model.
 
 ## Acceptance criteria
 
@@ -50,3 +50,4 @@ Out of scope: masking decisions (F7, DEP-16). The `Allowed groups` column stays 
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-03: InfoSec answers (Q5, Q6, Q8): copy pre-approved for every table on the list, all three databases Internal. Tables added after the list is signed need a new email approval from Matt Schiefelbein (RAID D-17, R-06), so ask for the complete list in one pass. Story stays blocked on DEP-08 and DEP-10.

@@ -2,7 +2,7 @@
 
 Mitsui E&P USA and CapNexus, SOW Mitsui.CapNexus.SOW2026001.
 
-Status: **proposed, for discussion with Mitsui** (CapNexus, 2026-12-02). Region us-east-1. Prices are AWS list prices in USD, before tax, credits and discounts.
+Status: **approved** by Mitsui InfoSec on 2026-12-03 (InfoSec review Q7; Matt Schiefelbein and Noah Jackson): Claude Opus 5.5 default, Claude Sonnet 5.5 for comparison, US inference profile only, Appendix B row limits kept. Claude Fable 5.x is not used. Proposed by CapNexus on 2026-12-02. Region us-east-1. Prices are AWS list prices in USD, before tax, credits and discounts.
 
 ## 1. Decision requested
 
@@ -96,5 +96,5 @@ The readout reports both results. If Sonnet 5.5 meets the same bar, it is recomm
 ## 8. Data handling
 
 - Model calls go to Amazon Bedrock in the POC account and use the US cross-Region profile, so prompts and responses are processed in US Regions only.
-- Questions, table descriptions, sample values and query results are sent to the model. This is the data flow Mitsui InfoSec is asked to approve in the architecture review.
-- Bedrock invocation logging records prompts and responses for the audit trail. The logs are encrypted with the customer-managed key and readable only by the people Mitsui InfoSec names.
+- Questions, table descriptions, sample values and query results are sent to the model. Mitsui InfoSec approved this data flow on 2026-12-03 (Q7), and nothing outside the approved table list may reach the model (Q8).
+- Bedrock invocation logging records prompts and responses for the audit trail. The logs are encrypted with the customer-managed key. InfoSec Q9: readers are AWSMEP-Management@mitsui-ep.com through a named Entra group, and Bedrock invocation logs are kept until 90 days after the POC ends.

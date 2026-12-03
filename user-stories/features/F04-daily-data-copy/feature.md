@@ -44,7 +44,7 @@ Source: `WDA-POC-Feature-List.md`, F4. Data flow steps D1 to D6 and the load run
 | [F04-S06](stories/F04-S06-row-count-check.md) | Compare row counts after each load | build | agent | project-mep-AWS-Code | none | ready |
 | [F04-S07](stories/F04-S07-load-alarms-and-notifications.md) | Add load alarms and the email topic | build | agent | project-mep-AWS-Code | none | ready |
 | [F04-S08](stories/F04-S08-daily-load-orchestration.md) | Orchestrate and schedule the daily load | build | agent | project-mep-AWS-Code | none | ready |
-| [F04-S09](stories/F04-S09-connect-sources-and-first-loads.md) | Connect to Mitsui sources and run the first full loads | integrate | mixed | project-mep-AWS-Code | DEP-05, DEP-07, DEP-08, DEP-09 | blocked |
+| [F04-S09](stories/F04-S09-connect-sources-and-first-loads.md) | Connect to Mitsui sources and run the first full loads | integrate | mixed | project-mep-AWS-Code | DEP-07, DEP-08, DEP-09 (DEP-05 resolved 2026-12-03) | blocked |
 | [F04-S10](stories/F04-S10-sdedbprod-currency-and-geometry.md) | Decide the SDEDBPROD approach and prove current edits load | integrate | mixed | planning | DEP-11 | blocked |
 | [F04-S11](stories/F04-S11-scheduled-load-four-clean-runs.md) | Schedule the load in the agreed window and reach four clean runs | integrate | mixed | project-mep-AWS-Code | DEP-12 | ready |
 | [F04-S12](stories/F04-S12-fault-test-and-stable-load.md) | Run the partial-load fault test and reach a stable load | integrate | mixed | project-mep-AWS-Code | DEP-24 | ready |

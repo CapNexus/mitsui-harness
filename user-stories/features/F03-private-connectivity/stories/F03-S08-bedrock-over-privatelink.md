@@ -36,7 +36,7 @@ F3 criterion 5. The test runs as a Lambda function in the tool subnet, which has
 
 | ID | Type | What the story needs | Placeholder used until resolved |
 |---|---|---|---|
-| DEP-06 | A+D | Claude model access in the POC account | Proposed new parameter `bedrock_model_id` |
+| DEP-06 | A+D | Claude model access in the POC account | `bedrock_model_id` (Claude Opus 5.5 default, Claude Sonnet 5.5 comparison; InfoSec Q7) |
 
 ## Evidence
 
@@ -45,3 +45,4 @@ Test output in `evidence/F03/privatelink/`.
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-03: Model choice approved in InfoSec Q7 (Claude Opus 5.5 and Claude Sonnet 5.5, US inference profile). Still blocked by RAID I-16 and the quota (DEP-06).

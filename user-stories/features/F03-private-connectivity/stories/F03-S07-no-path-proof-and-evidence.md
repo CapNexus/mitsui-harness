@@ -47,3 +47,4 @@ F3 criteria 3, 4 and 6. First run Mon Nov 23 after the tunnels are up. It is rep
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-03: InfoSec Q3 approved the VPN on condition that the firewall rule allows only the AWS DMS subnet to TCP 1433 on the SQL Server. The firewall export in this story is the evidence for that condition.

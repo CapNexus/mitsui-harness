@@ -12,7 +12,7 @@ due: 2026-11-25
 blocked_by: [DEP-05, DEP-07, DEP-08, DEP-09]
 depends_on_stories: [F04-S01, F04-S02, F04-S03, F04-S05, F04-S06]
 params: [sql_server_endpoints, approved_table_list, secret_dms_mepwell, secret_dms_sdedbprod, secret_dms_meps_aries]
-human_gates: [InfoSec approves the data copy, a human enters the SQL credentials, DBAs confirm the login is not privileged]
+human_gates: [a human enters the SQL credentials, DBAs confirm the login is not privileged]
 ---
 
 ## Story
@@ -37,16 +37,16 @@ This story swaps the placeholders for the real values: `sql_server_endpoints`, t
 4. Given the first loads, when the row-count check runs, then source and target counts match for every loaded table.
    - verify: `wda_meta.load_runs` shows status `ok` for every table of the run.
 5. Given the data copy leaves Mitsui's data center, when the first load is started, then InfoSec's written approval of the data copy is on file.
-   - gate: DEP-05 approval saved as evidence before the first load.
+   - gate: DEP-05 approval saved as evidence before the first load. Done 2026-12-03: `user-stories/evidence/infosec/approval-2026-12-03.md` (InfoSec Q5, RAID D-17). Copying a table that is not on the signed list, or adding tables later, needs a new email approval from Matt Schiefelbein.
 
 ## Dependencies
 
 | ID | Type | What the story needs | Placeholder used until resolved |
 |---|---|---|---|
-| DEP-05 | C | InfoSec and data-copy approval | None. Hard stop before the first load. |
+| DEP-05 | C | InfoSec and data-copy approval. Resolved 2026-12-03 (Q5) | None. |
 | DEP-07 | A+D | VPN, firewall rules, endpoints | None. Needs F3 done. |
 | DEP-08 | D+A | Mixed-mode authentication, TDE status | None |
-| DEP-09 | B | Read-only SQL logins | None |
+| DEP-09 | B | Read-only SQL logins, as approved in InfoSec Q5 (login disabled at POC end) | None |
 
 ## Evidence
 
@@ -57,3 +57,4 @@ This story swaps the placeholders for the real values: `sql_server_endpoints`, t
 - 2026-11-19: created
 - 2026-11-19: repo moved to project-mep-AWS-Code (ADR 0002: project infrastructure lives with the project)
 - 2026-12-02: criterion 3 (Venkat): this story builds `make check-approved-only`, covering `sdedbprod_mode` and the F04-S03 view renames from the start, table names only. F04-S10 criterion 4 reuses it. Status stays blocked.
+- 2026-12-03: InfoSec approved the data copy (DEP-05 resolved, Q5; Matt Schiefelbein and Noah Jackson, RAID D-17). Criterion 5 is met by `user-stories/evidence/infosec/approval-2026-12-03.md`. The approval covers every table on the list Mitsui provides; the list (DEP-10) is still open. Story stays blocked on DEP-07, DEP-08 and DEP-09.

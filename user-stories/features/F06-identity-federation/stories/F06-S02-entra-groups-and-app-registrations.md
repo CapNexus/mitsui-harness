@@ -44,7 +44,7 @@ Out of scope: test users A, B and C (F07-S06), the identity-source switch (F06-S
 | ID | Type | What the story needs | Placeholder used until resolved |
 |---|---|---|---|
 | DEP-14 | D+B+A | Entra admin session, app IDs, consent | `TBD` audience |
-| DEP-20 | C+E | Redirect URIs for WDA-Clients | Loopback only, added later |
+| DEP-20 | C+E | Redirect URIs for WDA-Clients. Connection method approved 2026-12-03 (InfoSec Q11): Claude Code on managed laptops, Claude Desktop through the Mitsui Claude Team plan as a custom connector | Loopback only, added later |
 
 ## Evidence
 
@@ -53,3 +53,4 @@ Group and app exports, decoded token sample, in `user-stories/evidence/F06/`.
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-03: InfoSec Q11 approved the IT/PMO connection method. Effects on this story: WDA-Clients access tokens last 1 hour or less and sign-in needs MFA; WDA-Clients needs the redirect URI used by Claude Desktop custom connectors on the Team plan as well as loopback (confirm the exact URI before the Entra session); only sg-wda-itpmo-tools members get WDA-API tokens for these clients. Q9: log readers need a named Entra group (ask Matt for it in the same session). Story stays blocked on DEP-14.

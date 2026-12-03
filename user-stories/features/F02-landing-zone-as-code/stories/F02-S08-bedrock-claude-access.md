@@ -36,7 +36,7 @@ DEP-06 steps 2 to 5 and risk 4. The Anthropic first-use text and quota request w
 
 | ID | Type | What the story needs | Placeholder used until resolved |
 |---|---|---|---|
-| DEP-06 | A+D | Claude model access and quotas | Proposed new parameter `bedrock_model_id` (model not chosen yet) |
+| DEP-06 | A+D | Claude model access and quotas | `bedrock_model_id`: Claude Opus 5.5 (default) and Claude Sonnet 5.5 (comparison), US inference profile, approved in InfoSec Q7 |
 
 ## Evidence
 
@@ -46,3 +46,4 @@ Smoke test output and quota values in `evidence/F02/bedrock/`.
 
 - 2026-11-19: created
 - 2026-12-02: manual check (evidence/F02/bedrock/dep06-check-2026-12-02.txt): all US Claude profile models AUTHORIZED; smoke call to us.anthropic.claude-sonnet-5-5 denied by the account verification hold (RAID I-16); US cross-region tokens per minute for Sonnet 5 and 5.5 is 0, so criterion 3 needs a quota increase. Region-deny no longer blocks (RAID R-04 closed).
+- 2026-12-03: InfoSec Q7 approved Claude on Bedrock with the US inference profile only: Claude Opus 5.5 as default and Claude Sonnet 5.5 for comparison; Claude Fable 5.x is not used. The smoke test uses these two models. Still blocked by the account verification hold (RAID I-16) and the quota (DEP-06). Evidence: `user-stories/evidence/infosec/approval-2026-12-03.md`.

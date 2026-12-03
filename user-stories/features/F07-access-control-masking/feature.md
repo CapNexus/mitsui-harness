@@ -43,5 +43,5 @@ Source: `WDA-POC-Feature-List.md`, F7. Workflow step D8 and section 6.2 in `adr/
 - Schedule conflict: F7 is due Dec 2 to Dec 4, but SME descriptions (F5, DEP-17) are due Dec 10. F7 does not need descriptions to grant access, but the matrix (F07-S03) is easier to fill with them. Use the table inventory and placeholder descriptions.
 - Task list conflict: Lake Formation is configured on Wed Dec 2, but the matrix is signed on Fri Dec 4. F07-S04 applies the pre-filled (proposed) matrix on Dec 2 and re-applies the signed one on Dec 4.
 - DEP-27 (type E): grants must work in both `identity_mode` values. In `group_fallback`, grants go to one IAM role per Entra group instead of to Identity Center groups.
-- DEP-16 (masked column) was blank at kickoff. Build with a dummy column until it is named.
+- DEP-16 (masked column) was blank at kickoff. Build with a dummy column until it is named. InfoSec Q6 (2026-12-03): all three databases are Internal with no sensitive data, so the masked column is a demonstration column that Matt Schiefelbein approves by email.
 - Proposed new parameters, not yet in `config/parameters.md`: `identity_mode`, `test_users`, `access_matrix_file` (`config/access-matrix.yaml`).

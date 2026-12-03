@@ -45,3 +45,4 @@ Task list Week 3, Thu Dec 3 (item 5.5). Mitsui assigns Conditional Access by gro
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-03: InfoSec Q11 conditions for IT/PMO users: MFA on sign-in, WDA-Clients access tokens 1 hour or less, Claude Code only on Mitsui-managed laptops, no personal Claude accounts. Check the Conditional Access review against these. Still blocked on Matt's policy list (DEP-15).

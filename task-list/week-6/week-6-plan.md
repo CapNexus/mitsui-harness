@@ -28,7 +28,7 @@ Dates: Dec 21 to Dec 25 (Fri Dec 25 is a holiday)
 | Done | Owner | Task |
 |---|---|---|
 | [ ] | Mitsui pilot lead | Confirm typical answers in Teams arrive within 60 seconds, using the latency report. |
-| [ ] | Mitsui IT/PMO (information technology and project management office) lead | Run the Claude Code and Claude Desktop test: list, describe, sample and SELECT. Record the sessions. |
+| [ ] | Mitsui IT/PMO (information technology and project management office) lead | Run the Claude Code and Claude Desktop test: list, describe, sample and SELECT. Use Claude Desktop on the Mitsui Claude Team plan only (InfoSec Q11). Record the sessions. |
 | [ ] | CapNexus AI Engineer | Fix defects. Code changes need a retest note. |
 | [ ] | Engagement Manager | Collect pilot feedback and wrong-answer reports. Draft the final readout figures. |
 | [ ] | Solution Architect | Confirm Control Tower landing zone: no drift, controls compliant, account enrolled. Export the console evidence. |

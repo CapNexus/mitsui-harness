@@ -51,3 +51,4 @@ Test output.
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-03: InfoSec Q6: all data is Internal with no sensitive columns. The masked column is a demonstration column proposed by CapNexus and approved by Matt Schiefelbein by email (F07-S03). Build continues against the placeholder.

@@ -11,8 +11,8 @@ sow: D2
 due: 2026-11-19
 blocked_by: [DEP-07, DEP-05]
 depends_on_stories: [F03-S01, F03-S02, F03-S03, F03-S04]
-params: [vpc_cidr, onprem_cidrs, palo_alto_public_ip, palo_alto_routing_type]
-human_gates: [InfoSec has the architecture summary before traffic opens, Matt Schiefelbein applies the configuration]
+params: [vpc_cidr, onprem_cidrs, palo_alto_public_ip, palo_alto_routing_type, vpn_ike_version, vpn_ipsec_encryption, vpn_ipsec_integrity, vpn_dh_group, vpn_phase1_lifetime_s, vpn_phase2_lifetime_s]
+human_gates: [CapNexus confirms the InfoSec VPN conditions by email to Matt Schiefelbein before traffic opens, Matt Schiefelbein applies the configuration]
 ---
 
 ## Story
@@ -21,7 +21,7 @@ As Venkat (DevOps), I want the VPC, VPN and endpoints deployed with Mitsui's rea
 
 ## Context
 
-Task list Thu Nov 19 (Solution Architect creates the AWS side and sends the config file). Mitsui configures its side by Fri Nov 20. The first deployment is a one-time manual exception approved by Soma (see Decisions). F02-S09 remains the ongoing pipeline deployment path. InfoSec must have the architecture summary (DEP-05, sent Mon Nov 16) before traffic opens.
+Task list Thu Nov 19 (Solution Architect creates the AWS side and sends the config file). Mitsui configures its side by Fri Nov 20. The first deployment is a one-time manual exception approved by Soma (see Decisions). F02-S09 remains the ongoing pipeline deployment path. InfoSec approved the VPN on 2026-12-03 (DEP-05 resolved, InfoSec Q3 and Q4, RAID D-17) with three conditions: the firewall rule allows only the AWS DMS subnet to TCP 1433 on 172.18.1.245; tunnel logs are kept for the POC; the VPN is disabled at POC end unless Mitsui keeps it.
 
 ## Decisions (2026-12-02)
 
@@ -38,15 +38,18 @@ Task list Thu Nov 19 (Solution Architect creates the AWS side and sends the conf
 2. Given the deployed VPN connection, when the Palo Alto configuration is generated for Mitsui's model and PAN-OS version, then it is sent to Matt through his restricted OneDrive folder.
    - verify: `npm run palo-alto-config` exits 0 and writes the file to a location outside the repository.
    - gate: Matt confirms receipt. The configuration file and pre-shared keys are not stored in Git, evidence, chat, email or logs.
-3. Given InfoSec and change control, when traffic is about to open, then the architecture review status and any CAB ticket are recorded.
-   - gate: Mike confirms in the RAID log that InfoSec has the architecture summary and that the CAB ticket (if needed) is approved.
+3. Given InfoSec and change control, when traffic is about to open, then the InfoSec approval and any CAB ticket are recorded.
+   - gate: InfoSec approval recorded in `user-stories/evidence/infosec/approval-2026-12-03.md` (RAID D-17). Before traffic opens, CapNexus confirms by email to Matt Schiefelbein how the Q3 conditions are met (InfoSec Q2), and the email is saved in `evidence/F03/deploy/`. Mike records the CAB ticket (DEP-04) in the RAID log, if needed.
+4. Given Mitsui's required IKE/IPsec settings (InfoSec Q4), when the deployed tunnel options are read, then both tunnels offer only IKEv2, AES256-GCM-16, SHA2-384 and DH group 20, with phase 1 lifetime 28800 s and phase 2 lifetime 3600 s.
+   - verify: `aws ec2 describe-vpn-connections` output saved in `evidence/F03/deploy/` shows only these values. This story makes the change in `project-mep-AWS-Infrastructure` before the deployment: `TUNNEL_ENCRYPTION` becomes `['AES256-GCM-16']`, `TUNNEL_INTEGRITY` becomes `['SHA2-384']` and `TUNNEL_DH_GROUPS` becomes `[20]` in `lib/network/vpn-config.ts`, with the F03-S03 unit tests updated first (tests first).
+   - verify: `npm test` passes, and the synthesized VPN connection in `cdk synth` output lists only these values for both tunnels.
 
 ## Dependencies
 
 | ID | Type | What the story needs | Placeholder used until resolved |
 |---|---|---|---|
 | DEP-07 | A+D | Real network values and Mitsui's device configuration | None. Real values needed. |
-| DEP-05 | C | InfoSec has reviewed the architecture | None. |
+| DEP-05 | C | InfoSec has reviewed the architecture. Resolved 2026-12-03 (Q3, Q4) | None. |
 
 ## Evidence
 
@@ -57,3 +60,4 @@ In `evidence/F03/deploy/`: the merged Infrastructure commit, POC account and reg
 - 2026-11-19: created
 - 2026-12-02: Soma approved a one-time manual deployment and testing before the pipeline path is used. F02-S09 was removed from depends_on_stories because the manual deployment does not need the pipeline; F02-S09 remains the ongoing deployment path. Story stays blocked on DEP-07 and DEP-05.
 - 2026-12-03: Infrastructure PR #13 merged at `d3fdae8`. Venkat ran the pre-deployment diff for Poc-Kms and Poc-Network. Soma put both deployments on hold to avoid idle charges while Mitsui confirms its readiness.
+- 2026-12-03: InfoSec approved the VPN (DEP-05 resolved, Q3 and Q4; Matt Schiefelbein and Noah Jackson, RAID D-17). Criterion 3 updated to the approval and the condition email; criterion 4 added for Mitsui's single IKE/IPsec values, which need an Infrastructure change to `vpn-config.ts`. Story stays blocked on DEP-07.

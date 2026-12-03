@@ -48,3 +48,4 @@ Test output.
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-03: InfoSec Q11 conditions for the internet-reachable Gateway: accept only Entra tokens for the WDA-API audience issued to sg-wda-itpmo-tools members, with AWS WAF and a per-user rate limit; WDA-Clients tokens 1 hour or less. Open question for Soma: the Teams path (assistant runtime) also calls the Gateway, so the group rule must apply to the client entry point only, or the Teams groups need adding. Confirm with Matt Schiefelbein before building the authorizer rule.

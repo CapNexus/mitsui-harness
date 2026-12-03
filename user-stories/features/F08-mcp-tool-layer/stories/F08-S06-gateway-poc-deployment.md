@@ -50,3 +50,4 @@ Test output in `user-stories/evidence/F08/`.
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-03: InfoSec Q11 approved the internet-reachable Gateway for Claude Code and Claude Desktop, with WAF and a per-user rate limit (as for the bot endpoint in Q10). Add both to the POC deployment. Still blocked on DEP-06 and DEP-14.

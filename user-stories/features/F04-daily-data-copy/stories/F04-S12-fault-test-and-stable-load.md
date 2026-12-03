@@ -37,7 +37,7 @@ Week 4 (Dec 7 to Dec 11) is for stabilizing the load. Fixes are allowed. Fri Dec
 
 | ID | Type | What the story needs | Placeholder used until resolved |
 |---|---|---|---|
-| DEP-24 | A | Mitsui distribution list | CapNexus on-call address. The gate needs the real list. |
+| DEP-24 | A | Mitsui distribution list. Received 2026-12-03: AWSMEP-Management@mitsui-ep.com (InfoSec Q9) | None needed now. |
 
 ## Evidence
 
@@ -46,3 +46,4 @@ Week 4 (Dec 7 to Dec 11) is for stabilizing the load. Fixes are allowed. Fri Dec
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-03: Alarm distribution list received (InfoSec Q9): AWSMEP-Management@mitsui-ep.com. The gate can use the real list.

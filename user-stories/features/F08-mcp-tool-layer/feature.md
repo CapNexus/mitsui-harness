@@ -21,7 +21,7 @@ Source: `WDA-POC-Feature-List.md`, F8 and Section 6 (tool compute and Policy lim
 | 1 | A request without a token, with a wrong audience, or with a bad signature is refused at the Gateway. | F08-S03, F08-S06 |
 | 2 | With a valid Entra token, each of the four tools returns correct results for User A. | F08-S02, F08-S06 |
 | 3 | A write attempt (INSERT, UPDATE, DELETE, DROP, CREATE, multi-statement SQL with a write) is refused by AgentCore Policy, and the refusal is logged. | F08-S04 |
-| 4 | A SELECT above the row limit is capped, and a query above the timeout is cancelled, using the values in Section 6 (or the values Mitsui changes them to). The limits are recorded in the runbook. | F08-S02, F08-S04 |
+| 4 | A SELECT above the row limit is capped, and a query above the timeout is cancelled, using the values in Section 6 (approved as an InfoSec Q7 condition on 2026-12-03; a change needs a new email approval). The limits are recorded in the runbook. | F08-S02, F08-S04 |
 | 5 | The tools have no network path to the source databases. | F08-S05 |
 | 6 | Tool names are consistent in code, policy and documentation (`run_select`, not `run_select_query`). | F08-S01 |
 

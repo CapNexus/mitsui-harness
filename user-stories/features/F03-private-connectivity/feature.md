@@ -33,7 +33,7 @@ Source: `WDA-POC-Feature-List.md`, F3. Data workflow steps D2 and D3.
 | [F03-S02](stories/F03-S02-workload-vpc-and-subnets.md) | Build the workload VPC with isolated DMS and tool subnets | build | agent | none | done |
 | [F03-S03](stories/F03-S03-site-to-site-vpn-construct.md) | Build the site-to-site VPN to the Palo Alto | build | agent | none | done |
 | [F03-S04](stories/F03-S04-privatelink-endpoints.md) | Build the PrivateLink endpoints | build | agent | none | done |
-| [F03-S05](stories/F03-S05-deploy-network-and-send-palo-alto-config.md) | Deploy the network to the POC account and send the Palo Alto configuration | integrate | mixed | DEP-07, DEP-05 | blocked |
+| [F03-S05](stories/F03-S05-deploy-network-and-send-palo-alto-config.md) | Deploy the network to the POC account and send the Palo Alto configuration | integrate | mixed | DEP-07 (DEP-05 resolved 2026-12-03) | blocked |
 | [F03-S06](stories/F03-S06-validate-tunnels-and-tcp-reachability.md) | Validate both tunnels and TCP reachability from the DMS subnet | integrate | mixed | DEP-07 | blocked |
 | [F03-S07](stories/F03-S07-no-path-proof-and-evidence.md) | Prove the assistant has no path to the databases and save the evidence | integrate | mixed | DEP-07 | blocked |
 | [F03-S08](stories/F03-S08-bedrock-over-privatelink.md) | Prove Bedrock, Athena and logs work over PrivateLink with no internet | integrate | mixed | DEP-06 | blocked |
