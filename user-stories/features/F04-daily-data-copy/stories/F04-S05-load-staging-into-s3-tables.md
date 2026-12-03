@@ -6,7 +6,7 @@ tier: build
 executor: agent
 owner: Venkat
 repo: project-mep-AWS-Code
-status: ready
+status: done
 sow: D3
 due: 2026-11-25
 blocked_by: []
@@ -53,3 +53,4 @@ PR with passing integration tests and a sample of `wda_meta.name_map`.
 ## Status log
 
 - 2026-11-19: created
+- 2026-12-03: done (submodule f5325f5)
