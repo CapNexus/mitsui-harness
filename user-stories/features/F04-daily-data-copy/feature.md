@@ -40,7 +40,7 @@ Source: `WDA-POC-Feature-List.md`, F4. Data flow steps D1 to D6 and the load run
 | [F04-S02](stories/F04-S02-dms-staging-and-secrets-infra.md) | Define DMS, staging bucket and source secrets as code | build | agent | project-mep-AWS-Code | none | done |
 | [F04-S03](stories/F04-S03-dms-table-mappings.md) | Generate DMS table mappings from the approved list | build | agent | project-mep-AWS-Code | none | done |
 | [F04-S04](stories/F04-S04-sandbox-source-databases.md) | Build sandbox source databases with synthetic data | build | agent | project-mep-AWS-Code | none | ready |
-| [F04-S05](stories/F04-S05-load-staging-into-s3-tables.md) | Load staged files into S3 Tables with a name map | build | agent | project-mep-AWS-Code | none | ready |
+| [F04-S05](stories/F04-S05-load-staging-into-s3-tables.md) | Load staged files into S3 Tables with a name map | build | agent | project-mep-AWS-Code | none | done |
 | [F04-S06](stories/F04-S06-row-count-check.md) | Compare row counts after each load | build | agent | project-mep-AWS-Code | none | ready |
 | [F04-S07](stories/F04-S07-load-alarms-and-notifications.md) | Add load alarms and the email topic | build | agent | project-mep-AWS-Code | none | ready |
 | [F04-S08](stories/F04-S08-daily-load-orchestration.md) | Orchestrate and schedule the daily load | build | agent | project-mep-AWS-Code | none | ready |
