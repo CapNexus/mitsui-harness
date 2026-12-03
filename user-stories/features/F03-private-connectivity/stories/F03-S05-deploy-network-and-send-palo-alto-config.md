@@ -56,3 +56,4 @@ In `evidence/F03/deploy/`: the merged Infrastructure commit, POC account and reg
 
 - 2026-11-19: created
 - 2026-12-02: Soma approved a one-time manual deployment and testing before the pipeline path is used. F02-S09 was removed from depends_on_stories because the manual deployment does not need the pipeline; F02-S09 remains the ongoing deployment path. Story stays blocked on DEP-07 and DEP-05.
+- 2026-12-03: Infrastructure PR #13 merged at `d3fdae8`. Venkat ran the pre-deployment diff for Poc-Kms and Poc-Network. Soma put both deployments on hold to avoid idle charges while Mitsui confirms its readiness.
