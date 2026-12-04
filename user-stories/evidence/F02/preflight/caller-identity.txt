@@ -6,5 +6,16 @@ Account:  166390307071 (AWSMEP-Management-Team Identity Delegated Admin)
 Role:     CapNexusDeploymentRole
 Result:   assume-role succeeded without external ID or MFA (RAID I-10, accepted in D-14)
 
-Source of the values: output shown by Soma Muniyappa, 2026-11-22. Soma saves the live
-`aws sts get-caller-identity` output here to close the gate.
+Source of the values: output shown by Soma Muniyappa, 2026-11-22.
+
+Live `aws sts get-caller-identity` output, saved by Soma Muniyappa on 2026-12-04.
+UserId and the session name (a personal email address) are redacted; only the account and role
+name are kept, as criterion 1 requires.
+
+{
+    "UserId": "<redacted>",
+    "Account": "166390307071",
+    "Arn": "arn:aws:sts::166390307071:assumed-role/CapNexusDeploymentRole/<session name redacted>"
+}
+
+Result: the role is assumed and the caller is in account 166390307071. Gate closed.

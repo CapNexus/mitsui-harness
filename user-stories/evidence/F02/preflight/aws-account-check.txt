@@ -1,0 +1,497 @@
+aws sso-admin list-instances --region us-east-1
+{
+    "Instances": [
+        {
+            "InstanceArn": "arn:aws:sso:::instance/ssoins-72234ae56277ee60",
+            "IdentityStoreId": "14589468-9091-7078-c9cd-aa9a224904fa",
+            "IdentityStoreArn": "arn:aws:identitystore::463768556578:identitystore/14589468-9091-7078-c9cd-aa9a224904fa",
+            "OwnerAccountId": "463768556578",
+            "Name": "AWSMEP-Management-Team",
+            "CreatedDate": "2026-11-06T10:12:34.840000+00:00",
+            "Status": "ACTIVE",
+            "PrimaryRegion": "us-east-1",
+            "Regions": [
+                {
+                    "RegionName": "us-east-1",
+                    "Status": "ACTIVE",
+                    "AddedDate": "2026-11-06T10:12:34.840000+00:00",
+                    "IsPrimaryRegion": true
+                }
+            ]
+        }
+  
+  
+  aws sso-admin list-instances --region us-east-1
+{
+    "Instances": [
+        {
+            "InstanceArn": "arn:aws:sso:::instance/ssoins-72234ae56277ee60",
+            "IdentityStoreId": "14589468-9091-7078-c9cd-aa9a224904fa",
+            "IdentityStoreArn": "arn:aws:identitystore::463768556578:identitystore/14589468-9091-7078-c9cd-aa9a224904fa",
+            "OwnerAccountId": "463768556578",
+            "Name": "AWSMEP-Management-Team",
+            "CreatedDate": "2026-11-06T10:12:34.840000+00:00",
+            "Status": "ACTIVE",
+            "PrimaryRegion": "us-east-1",
+            "Regions": [
+                {
+                    "RegionName": "us-east-1",
+                    "Status": "ACTIVE",
+                    "AddedDate": "2026-11-06T10:12:34.840000+00:00",
+                    "IsPrimaryRegion": true
+                }
+            ]
+        }
+    ]
+}
+~ $ aws organizations list-aws-service-access-for-organization
+{
+    "EnabledServicePrincipals": [
+        {
+            "ServicePrincipal": "account-access.amazonaws.com",
+            "DateEnabled": "2026-11-06T10:12:33.301000+00:00"
+        },
+        {
+            "ServicePrincipal": "account.amazonaws.com",
+            "DateEnabled": "2026-11-06T10:12:33.465000+00:00"
+        },
+        {
+            "ServicePrincipal": "cloudtrail.amazonaws.com",
+            "DateEnabled": "2026-11-20T19:35:35.165000+00:00"
+        },
+        {
+            "ServicePrincipal": "compute-optimizer.amazonaws.com",
+            "DateEnabled": "2026-11-13T20:19:47.374000+00:00"
+        },
+        {
+            "ServicePrincipal": "config.amazonaws.com",
+            "DateEnabled": "2026-11-20T19:35:36.346000+00:00"
+        },
+        {
+            "ServicePrincipal": "controltower.amazonaws.com",
+            "DateEnabled": "2026-11-20T19:35:32.828000+00:00"
+        },
+        {
+            "ServicePrincipal": "cost-optimization-hub.bcm.amazonaws.com",
+            "DateEnabled": "2026-11-13T20:19:48+00:00"
+        },
+        {
+            "ServicePrincipal": "iam.amazonaws.com",
+            "DateEnabled": "2026-11-06T10:12:32.334000+00:00"
+        },
+        {
+            "ServicePrincipal": "member.org.stacksets.cloudformation.amazonaws.com",
+            "DateEnabled": "2026-11-20T19:35:33.996000+00:00"
+        },
+        {
+            "ServicePrincipal": "notifications.amazonaws.com",
+            "DateEnabled": "2026-11-06T10:12:34.162000+00:00"
+        },
+        {
+            "ServicePrincipal": "sso.amazonaws.com",
+            "DateEnabled": "2026-11-06T10:12:32.474000+00:00"
+        }
+    ]
+}
+
+aws configservice describe-configuration-recorders --region us-east-1
+{
+    "ConfigurationRecorders": []
+}
+
+aws cloudtrail describe-trails --region us-east-1 --include-shadow-trails
+{
+    "trailList": [
+        {
+            "Name": "aws-controltower-BaselineCloudTrail",
+            "S3BucketName": "aws-controltower-cloudtrail-logs-707641390779-z5k-bal",
+            "S3KeyPrefix": "o-v8k58nszsp",
+            "SnsTopicName": "arn:aws:sns:us-east-1:707641390779:aws-controltower-CentralizedLoggingNotifications",
+            "SnsTopicARN": "arn:aws:sns:us-east-1:707641390779:aws-controltower-CentralizedLoggingNotifications",
+            "IncludeGlobalServiceEvents": true,
+            "IsMultiRegionTrail": true,
+            "HomeRegion": "us-east-1",
+            "TrailARN": "arn:aws:cloudtrail:us-east-1:463768556578:trail/aws-controltower-BaselineCloudTrail",
+            "LogFileValidationEnabled": true,
+            "CloudWatchLogsLogGroupArn": "arn:aws:logs:us-east-1:463768556578:log-group:aws-controltower/CloudTrailLogs-opy-gja:*",
+            "CloudWatchLogsRoleArn": "arn:aws:iam::463768556578:role/service-role/AWSControlTowerCloudTrailRole",
+            "KmsKeyId": "arn:aws:kms:us-east-1:463768556578:key/2ceb235e-fc5c-450a-88f4-3636b6a3ac05",
+            "HasCustomEventSelectors": false,
+            "HasInsightSelectors": false,
+            "IsOrganizationTrail": true,
+            "RecursiveLogging": true
+        }
+    ]
+}
+
+ aws organizations list-delegated-administrators
+{
+    "DelegatedAdministrators": [
+        {
+            "Id": "171584503454",
+            "Arn": "arn:aws:organizations::463768556578:account/o-v8k58nszsp/171584503454",
+            "Email": "AWSMEP-Audit@mitsui-ep.com",
+            "Name": "Audit",
+            "Status": "ACTIVE",
+            "State": "ACTIVE",
+            "JoinedMethod": "CREATED",
+            "JoinedTimestamp": "2026-11-20T19:06:37.053000+00:00",
+            "DelegationEnabledDate": "2026-11-20T22:02:34.123000+00:00"
+        },
+        {
+            "Id": "166390307071",
+            "Arn": "arn:aws:organizations::463768556578:account/o-v8k58nszsp/166390307071",
+            "Email": "AWSMEP-Management@mitsui-ep.com",
+            "Name": "AWSMEP-Management-Team Identity Delegated Admin",
+            "Status": "ACTIVE",
+            "State": "ACTIVE",
+            "JoinedMethod": "CREATED",
+            "JoinedTimestamp": "2026-11-18T16:20:10.849000+00:00",
+            "DelegationEnabledDate": "2026-11-18T16:20:17.521000+00:00"
+        }
+    ]
+}
+
+aws cloudtrail describe-trails --region us-east-1 --include-shadow-trails
+{
+    "trailList": [
+        {
+            "Name": "aws-controltower-BaselineCloudTrail",
+            "S3BucketName": "aws-controltower-cloudtrail-logs-707641390779-z5k-bal",
+            "S3KeyPrefix": "o-v8k58nszsp",
+            "SnsTopicName": "arn:aws:sns:us-east-1:707641390779:aws-controltower-CentralizedLoggingNotifications",
+            "SnsTopicARN": "arn:aws:sns:us-east-1:707641390779:aws-controltower-CentralizedLoggingNotifications",
+            "IncludeGlobalServiceEvents": true,
+            "IsMultiRegionTrail": true,
+            "HomeRegion": "us-east-1",
+            "TrailARN": "arn:aws:cloudtrail:us-east-1:463768556578:trail/aws-controltower-BaselineCloudTrail",
+            "LogFileValidationEnabled": true,
+            "CloudWatchLogsLogGroupArn": "arn:aws:logs:us-east-1:463768556578:log-group:aws-controltower/CloudTrailLogs-opy-gja:*",
+            "CloudWatchLogsRoleArn": "arn:aws:iam::463768556578:role/service-role/AWSControlTowerCloudTrailRole",
+            "KmsKeyId": "arn:aws:kms:us-east-1:463768556578:key/2ceb235e-fc5c-450a-88f4-3636b6a3ac05",
+~ $ aws organizations list-policies --filter SERVICE_CONTROL_POLICY
+{
+    "Policies": [
+        {
+            "Id": "p-2v474s33",
+            "Arn": "arn:aws:organizations::463768556578:policy/o-v8k58nszsp/service_control_policy/p-2v474s33",
+            "Name": "BudgetsSpendLimitDenyNewWorkloads",
+            "Description": "Blocks creation of new chargeable resources in a member account when forecasted spend approaches the AWS Budgets SpendLimit threshold. Managed by the AWS Budgets service.",
+            "Type": "SERVICE_CONTROL_POLICY",
+            "AwsManaged": false
+        },
+        {
+            "Id": "p-8ct7u5tr",
+            "Arn": "arn:aws:organizations::463768556578:policy/o-v8k58nszsp/service_control_policy/p-8ct7u5tr",
+            "Name": "BudgetsSpendLimitDenySageMakerUsage",
+            "Description": "Blocks SageMaker inference invocation in a member account when forecasted spend approaches the AWS Budgets SpendLimit threshold. Managed by the AWS Budgets service.",
+            "Type": "SERVICE_CONTROL_POLICY",
+            "AwsManaged": false
+        },
+        {
+            "Id": "p-FullAWSAccess",
+            "Arn": "arn:aws:organizations::aws:policy/service_control_policy/p-FullAWSAccess",
+            "Name": "FullAWSAccess",
+            "Description": "Allows access to every operation",
+            "Type": "SERVICE_CONTROL_POLICY",
+            "AwsManaged": true
+        },
+        {
+            "Id": "p-ji1yu82l",
+            "Arn": "arn:aws:organizations::463768556578:policy/o-v8k58nszsp/service_control_policy/p-ji1yu82l",
+            "Name": "ManagedAccountSecurityControlPolicy",
+            "Description": "ManagedAccountSecurityControlPolicy",
+            "Type": "SERVICE_CONTROL_POLICY",
+            "AwsManaged": false
+        },
+        {
+            "Id": "p-mzyejfl0",
+            "Arn": "arn:aws:organizations::463768556578:policy/o-v8k58nszsp/service_control_policy/p-mzyejfl0",
+            "Name": "BudgetsSpendLimitDenyBedrockUsage",
+            "Description": "Blocks Bedrock invocation and usage in a member account when forecasted spend approaches the AWS Budgets SpendLimit threshold. Managed by the AWS Budgets service.",
+            "Type": "SERVICE_CONTROL_POLICY",
+            "AwsManaged": false
+        },
+        {
+            "Id": "p-qsjzj34m",
+            "Arn": "arn:aws:organizations::463768556578:policy/o-v8k58nszsp/service_control_policy/p-qsjzj34m",
+            "Name": "AdvancedModeRegionRestrictionSecurityControlPolicy",
+            "Description": "AdvancedModeRegionRestrictionSecurityControlPolicy",
+            "Type": "SERVICE_CONTROL_POLICY",
+            "AwsManaged": false
+        },
+        {
+            "Id": "p-ucfn7i8k",
+            "Arn": "arn:aws:organizations::463768556578:policy/o-v8k58nszsp/service_control_policy/p-ucfn7i8k",
+            "Name": "aws-guardrails-cRYFAz",
+            "Description": "This policy and the contents implement controls, managed by AWS Control Tower. Do not modify, delete, or detach this policy from any target, or attach it to any target, with the AWS Organizations console or APIs. To modify these controls, you must utilize AWS Control Tower.",
+            "Type": "SERVICE_CONTROL_POLICY",
+            "AwsManaged": false
+        },
+        {
+            "Id": "p-vtnoh7ow",
+            "Arn": "arn:aws:organizations::463768556578:policy/o-v8k58nszsp/service_control_policy/p-vtnoh7ow",
+            "Name": "BudgetsSpendLimitDenyLambdaUsage",
+            "Description": "Blocks Lambda invocation and usage in a member account when forecasted spend approaches the AWS Budgets SpendLimit threshold. Managed by the AWS Budgets service.",
+            "Type": "SERVICE_CONTROL_POLICY",
+            "AwsManaged": false
+        }
+    ]
+}
+
+aws sts get-caller-identity --region us-east-1 --endpoint-url https://sts.us-east-1.amazonaws.com
+{
+    "UserId": "<redacted>",
+    "Account": "166390307071",
+    "Arn": "arn:aws:sts::166390307071:assumed-role/CapNexusDeploymentRole/<session name redacted>"
+}
+aws sts get-caller-identity --region us-east-2 --endpoint-url https://sts.us-east-2.amazonaws.com
+{
+    "UserId": "<redacted>",
+    "Account": "166390307071",
+    "Arn": "arn:aws:sts::166390307071:assumed-role/CapNexusDeploymentRole/<session name redacted>"
+}
+aws sts get-caller-identity --region us-west-2 --endpoint-url https://sts.us-west-2.amazonaws.com
+{
+    "UserId": "<redacted>",
+    "Account": "166390307071",
+    "Arn": "arn:aws:sts::166390307071:assumed-role/CapNexusDeploymentRole/<session name redacted>"
+}
+aws organizations list-accounts
+{
+    "Accounts": [
+        {
+            "Id": "463768556578",
+            "Arn": "arn:aws:organizations::463768556578:account/o-v8k58nszsp/463768556578",
+            "Email": "AWSMEP-Management@mitsui-ep.com",
+            "Name": "AWSMEP-Management-Team Management Account",
+            "Status": "ACTIVE",
+            "State": "ACTIVE",
+            "Paths": [
+                "o-v8k58nszsp/r-v5jg/463768556578/"
+            ],
+            "JoinedMethod": "INVITED",
+            "JoinedTimestamp": "2026-11-13T20:16:18.425000+00:00"
+        },
+        {
+            "Id": "108953016877",
+            "Arn": "arn:aws:organizations::463768556578:account/o-v8k58nszsp/108953016877",
+            "Email": "AWSMEP-Management@mitsui-ep.com",
+            "Name": "Blank Canvas",
+            "Status": "ACTIVE",
+            "State": "ACTIVE",
+            "Paths": [
+                "o-v8k58nszsp/r-v5jg/108953016877/"
+            ],
+            "JoinedMethod": "CREATED",
+            "JoinedTimestamp": "2026-11-13T20:16:58.220000+00:00"
+        },
+        {
+            "Id": "707641390779",
+            "Arn": "arn:aws:organizations::463768556578:account/o-v8k58nszsp/707641390779",
+            "Email": "AWSMEP-LogArchive@mitsui-ep.com",
+            "Name": "Log Archive",
+            "Status": "ACTIVE",
+            "State": "ACTIVE",
+            "Paths": [
+                "o-v8k58nszsp/r-v5jg/ou-v5jg-i39karpq/707641390779/"
+            ],
+            "JoinedMethod": "CREATED",
+            "JoinedTimestamp": "2026-11-20T19:06:06.775000+00:00"
+        },
+        {
+            "Id": "166390307071",
+            "Arn": "arn:aws:organizations::463768556578:account/o-v8k58nszsp/166390307071",
+            "Email": "AWSMEP-Management@mitsui-ep.com",
+            "Name": "AWSMEP-Management-Team Identity Delegated Admin",
+            "Status": "ACTIVE",
+            "State": "ACTIVE",
+            "Paths": [
+                "o-v8k58nszsp/r-v5jg/166390307071/"
+            ],
+            "JoinedMethod": "CREATED",
+            "JoinedTimestamp": "2026-11-18T16:20:10.849000+00:00"
+        },
+        {
+            "Id": "171584503454",
+            "Arn": "arn:aws:organizations::463768556578:account/o-v8k58nszsp/171584503454",
+            "Email": "AWSMEP-Audit@mitsui-ep.com",
+            "Name": "Audit",
+            "Status": "ACTIVE",
+            "State": "ACTIVE",
+            "Paths": [
+                "o-v8k58nszsp/r-v5jg/ou-v5jg-i39karpq/171584503454/"
+            ],
+            "JoinedMethod": "CREATED",
+            "JoinedTimestamp": "2026-11-20T19:06:37.053000+00:00"
+        }
+    ]
+}
+
+aws account get-alternate-contact --alternate-contact-type BILLING
+
+aws: [ERROR]: An error occurred (ResourceNotFoundException) when calling the GetAlternateContact operation: No contact of the inputted alternate contact type found.
+
+Additional error details:
+errorType: ResourceNotFoundException
+
+aws account get-alternate-contact --account-id 463768556578 --alternate-contact-type BILLING
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the GetAlternateContact operation: User: arn:aws:sts::166390307071:assumed-role/CapNexusDeploymentRole/<session name redacted> is not authorized to perform: account:GetAlternateContact
+
+Additional error details:
+errorType: AccessDeniedException
+
+aws organizations list-policies --filter TAG_POLICY
+{
+    "Policies": []
+}
+
+aws kms list-aliases --region us-east-1
+{
+    "Aliases": [
+        {
+            "AliasName": "alias/aws/dynamodb",
+            "AliasArn": "arn:aws:kms:us-east-1:166390307071:alias/aws/dynamodb"
+        },
+        {
+            "AliasName": "alias/aws/ebs",
+            "AliasArn": "arn:aws:kms:us-east-1:166390307071:alias/aws/ebs"
+        },
+        {
+            "AliasName": "alias/aws/elasticfilesystem",
+            "AliasArn": "arn:aws:kms:us-east-1:166390307071:alias/aws/elasticfilesystem"
+        },
+        {
+            "AliasName": "alias/aws/es",
+            "AliasArn": "arn:aws:kms:us-east-1:166390307071:alias/aws/es"
+        },
+        {
+            "AliasName": "alias/aws/glue",
+            "AliasArn": "arn:aws:kms:us-east-1:166390307071:alias/aws/glue"
+        },
+        {
+            "AliasName": "alias/aws/kinesisvideo",
+            "AliasArn": "arn:aws:kms:us-east-1:166390307071:alias/aws/kinesisvideo"
+        },
+        {
+            "AliasName": "alias/aws/rds",
+            "AliasArn": "arn:aws:kms:us-east-1:166390307071:alias/aws/rds"
+        },
+        {
+            "AliasName": "alias/aws/redshift",
+            "AliasArn": "arn:aws:kms:us-east-1:166390307071:alias/aws/redshift"
+        },
+        {
+            "AliasName": "alias/aws/s3",
+            "AliasArn": "arn:aws:kms:us-east-1:166390307071:alias/aws/s3"
+        },
+        {
+            "AliasName": "alias/aws/ssm",
+            "AliasArn": "arn:aws:kms:us-east-1:166390307071:alias/aws/ssm"
+        },
+        {
+            "AliasName": "alias/aws/xray",
+            "AliasArn": "arn:aws:kms:us-east-1:166390307071:alias/aws/xray"
+        }
+    ]
+}
+
+aws ec2 describe-vpn-connections --region us-east-1
+{
+    "VpnConnections": []
+}
+
+aws directconnect describe-connections --region us-east-1
+{
+    "connections": []
+}
+
+aws ec2 describe-transit-gateways --region us-east-1
+{
+    "TransitGateways": []
+}
+
+aws identitystore list-users --region us-east-1 --identity-store-id 14589468-9091-7078-c9cd-aa9a224904fa --max-results 3
+{
+    "Users": [
+        {
+            "IdentityStoreId": "14589468-9091-7078-c9cd-aa9a224904fa",
+            "UserId": "0498d418-00a1-70ea-4217-c3680a2d8794",
+            "UserArn": "arn:aws:identitystore:::user/0498d418-00a1-70ea-4217-c3680a2d8794",
+            "Revision": "1794600980791",
+            "UserName": "AWSMEP-Management@mitsui-ep.com",
+            "ExternalIds": [
+                {
+                    "Issuer": "arn:aws:identitystore::463768556578:identitystore/14589468-9091-7078-c9cd-aa9a224904fa/provisioningtenant/84484468-10d1-70b9-582c-f49e80f151fa",
+                    "Id": "d4b8d498-7001-7068-50c3-67f002221003"
+                }
+            ],
+            "Name": {
+                "FamilyName": "AWSMEP-Management",
+                "GivenName": "AWSMEP-Management"
+            },
+            "DisplayName": "AWSMEP-Management",
+            "Emails": [
+                {
+                    "Value": "AWSMEP-Management@mitsui-ep.com",
+                    "Primary": true
+                }
+            ],
+            "UserStatus": "ENABLED",
+            "CreatedAt": "2026-11-13T20:16:20.791000+00:00",
+            "CreatedBy": "AROAWX6WCSQRPFL2XRUMX:Account",
+            "UpdatedAt": "2026-11-13T20:16:20.791000+00:00",
+            "UpdatedBy": "AROAWX6WCSQRPFL2XRUMX:Account"
+        }
+    ]
+}
+
+for p in p-ucfn7i8k p-qsjzj34m p-ji1yu82l p-2v474s33 p-8ct7u5tr p-mzyejfl0 p-vtnoh7ow; do echo "== $p"; aws organizations list-targets-for-policy --policy-id $p --query 'Targets[].[Type,Name]' --output text; done
+== p-ucfn7i8k
+ORGANIZATIONAL_UNIT     Security
+== p-qsjzj34m
+ROOT    Root
+== p-ji1yu82l
+ROOT    Root
+== p-2v474s33
+== p-8ct7u5tr
+== p-mzyejfl0
+== p-vtnoh7ow
+
+
+for p in p-ucfn7i8k p-qsjzj34m p-ji1yu82l; do echo "== $p"; aws organizations describe-policy --policy-id $p --query Policy.Content --output text; done
+== p-ucfn7i8k
+{"Version":"2012-10-17","Statement":[{"Condition":{"ArnNotLike":{"aws:PrincipalArn":["arn:*:iam::*:role/AWSControlTowerExecution","arn:*:iam::*:role/stacksets-exec-*"]}},"Action":["iam:AttachRolePolicy","iam:CreateRole","iam:DeleteRole","iam:DeleteRolePermissionsBoundary","iam:DeleteRolePolicy","iam:DetachRolePolicy","iam:PutRolePermissionsBoundary","iam:PutRolePolicy","iam:UpdateAssumeRolePolicy","iam:UpdateRole","iam:UpdateRoleDescription"],"Resource":["arn:*:iam::*:role/aws-controltower-*","arn:*:iam::*:role/*AWSControlTower*","arn:*:iam::*:role/stacksets-exec-*"],"Effect":"Deny","Sid":"GRIAMROLEPOLICY"},{"Condition":{"StringEquals":{"aws:ResourceTag/aws-control-tower":"managed-by-control-tower"},"ArnNotLike":{"aws:PrincipalARN":"arn:*:iam::*:role/AWSControlTowerExecution"}},"Action":["config:DeleteConfigRule","config:DeleteConfigurationAggregator","config:DeleteEvaluationResults","config:PutConfigRule","config:PutConfigurationAggregator"],"Resource":"*","Effect":"Deny","Sid":"GRCONFIGRULEPOLICY"},{"Condition":{"ArnNotLike":{"aws:PrincipalARN":["arn:*:iam::*:role/AWSControlTowerExecution"]}},"Resource":["arn:*:s3:::aws-controltower-access-logs-*","arn:*:s3:::aws-controltower-cloudtrail-*","arn:*:s3:::aws-controltower-logs-*"],"Effect":"Deny","NotAction":["s3:DeleteObject","s3:DeleteObjectTagging","s3:DeleteObjectVersion","s3:DeleteObjectVersionTagging","s3:Get*","s3:List*","s3:PutBucketTagging","s3:PutObject","s3:PutObjectAcl","s3:PutObjectLegalHold","s3:PutObjectRetention","s3:PutObjectTagging","s3:PutObjectVersionAcl","s3:PutObjectVersionTagging","s3:RestoreObject"],"Sid":"CTS3PV8"},{"Condition":{"StringNotLike":{"aws:PrincipalArn":["arn:*:iam::*:role/AWSControlTowerExecution"]}},"Action":["logs:DeleteLogGroup","logs:PutRetentionPolicy"],"Reso~ $ for p in p-ucfn7i8k p-qsjzj34m p-ji1yu82l; do echo "== $p"; aws organizations describe-policy --policy-id $p --query Policy.Content --output text; done
+== p-ucfn7i8k
+{"Version":"2012-10-17","Statement":[{"Condition":{"ArnNotLike":{"aws:PrincipalArn":["arn:*:iam::*:role/AWSControlTowerExecution","arn:*:iam::*:role/stacksets-exec-*"]}},"Action":["iam:AttachRolePolicy","iam:CreateRole","iam:DeleteRole","iam:DeleteRolePermissionsBoundary","iam:DeleteRolePolicy","iam:DetachRolePolicy","iam:PutRolePermissionsBoundary","iam:PutRolePolicy","iam:UpdateAssumeRolePolicy","iam:UpdateRole","iam:UpdateRoleDescription"],"Resource":["arn:*:iam::*:role/aws-controltower-*","arn:*:iam::*:role/*AWSControlTower*","arn:*:iam::*:role/stacksets-exec-*"],"Effect":"Deny","Sid":"GRIAMROLEPOLICY"},{"Condition":{"StringEquals":{"aws:ResourceTag/aws-control-tower":"managed-by-control-tower"},"ArnNotLike":{"aws:PrincipalARN":"arn:*:iam::*:role/AWSControlTowerExecution"}},"Action":["config:DeleteConfigRule","config:DeleteConfigurationAggregator","config:DeleteEvaluationResults","config:PutConfigRule","config:PutConfigurationAggregator"],"Resource":"*","Effect":"Deny","Sid":"GRCONFIGRULEPOLICY"},{"Condition":{"ArnNotLike":{"aws:PrincipalARN":["arn:*:iam::*:role/AWSControlTowerExecution"]}},"Resource":["arn:*:s3:::aws-controltower-access-logs-*","arn:*:s3:::aws-controltower-cloudtrail-*","arn:*:s3:::aws-controltower-logs-*"],"Effect":"Deny","NotAction":["s3:DeleteObject","s3:DeleteObjectTagging","s3:DeleteObjectVersion","s3:DeleteObjectVersionTagging","s3:Get*","s3:List*","s3:PutBucketTagging","s3:PutObject","s3:PutObjectAcl","s3:PutObjectLegalHold","s3:PutObjectRetention","s3:PutObjectTagging","s3:PutObjectVersionAcl","s3:PutObjectVersionTagging","s3:RestoreObject"],"Sid":"CTS3PV8"},{"Condition":{"StringNotLike":{"aws:PrincipalArn":["arn:*:iam::*:role/AWSControlTowerExecution"]}},"Action":["logs:DeleteLogGroup","logs:PutRetentionPolicy"],"Resource":"arn:*:logs:*:*:log-group:*aws-controltower*","Effect":"Deny","Sid":"GRLOGGROUPPOLICY"},{"Condition":{"ArnNotLike":{"aws:PrincipalARN":"arn:*:iam::*:role/AWSControlTowerExecution"}},"Action":["sns:Subscribe","sns:Unsubscribe"],"Resource":"arn:*:sns:*:*:aws-controltower-SecurityNotifications","Effect":"Deny","Sid":"GRSNSSUBSCRIPTIONPOLICY"},{"Condition":{"ArnNotLike":{"aws:PrincipalARN":"arn:*:iam::*:role/AWSControlTowerExecution"}},"Action":["sns:AddPermission","sns:CreateTopic","sns:DeleteTopic","sns:RemovePermission","sns:SetTopicAttributes"],"Resource":["arn:*:sns:*:*:aws-controltower-AggregateSecurityNotifications*","arn:*:sns:*:*:aws-controltower-AllConfigNotifications*","arn:*:sns:*:*:aws-controltower-SecurityNotifications*"],"Effect":"Deny","Sid":"GRSNSTOPICPOLICY"},{"Condition":{"ArnNotLike":{"aws:PrincipalARN":["arn:*:iam::*:role/AWSControlTowerExecution"]}},"Resource":"arn:*:sns:*:*:aws-controltower-CentralizedLoggingNotifications*","Effect":"Deny","NotAction":["sns:ConfirmSubscription","sns:Get*","sns:List*","sns:Publish","sns:PutDataProtectionPolicy","sns:Subscribe","sns:TagResource","sns:Unsubscribe","sns:UntagResource"],"Sid":"CTSNSPV1"},{"Condition":{"ArnNotLike":{"aws:PrincipalARN":"arn:*:iam::*:role/AWSControlTowerExecution"}},"Action":["lambda:AddPermission","lambda:CreateEventSourceMapping","lambda:CreateFunction","lambda:DeleteEventSourceMapping","lambda:DeleteFunction","lambda:DeleteFunctionConcurrency","lambda:PutFunctionConcurrency","lambda:RemovePermission","lambda:UpdateEventSourceMapping","lambda:UpdateFunctionCode","lambda:UpdateFunctionConfiguration"],"Resource":"arn:*:lambda:*:*:function:aws-controltower-*","Effect":"Deny","Sid":"GRLAMBDAFUNCTIONPOLICY"},{"Condition":{"ArnNotLike":{"aws:PrincipalARN":"arn:*:iam::*:role/AWSControlTowerExecution"}},"Action":["config:DeleteConfigurationRecorder","config:DeleteDeliveryChannel","config:DeleteRetentionConfiguration","config:PutConfigurationRecorder","config:PutDeliveryChannel","config:PutRetentionConfiguration","config:StopConfigurationRecorder"],"Resource":"*","Effect":"Deny","Sid":"GRCONFIGENABLED"},{"Condition":{"ArnNotLike":{"aws:PrincipalARN":"arn:*:iam::*:role/AWSControlTowerExecution"}},"Action":["events:DeleteRule","events:DisableRule","events:PutRule","events:PutTargets","events:RemoveTargets"],"Resource":"arn:*:events:*:*:rule/aws-controltower-*","Effect":"Deny","Sid":"GRCLOUDWATCHEVENTPOLICY"},{"Condition":{"ArnNotLike":{"aws:PrincipalARN":["arn:*:iam::*:role/AWSControlTowerExecution"]}},"Resource":"arn:*:s3:::aws-controltower-config-*","Effect":"Deny","NotAction":["s3:DeleteObject","s3:DeleteObjectTagging","s3:DeleteObjectVersion","s3:DeleteObjectVersionTagging","s3:Get*","s3:List*","s3:PutBucketTagging","s3:PutObject","s3:PutObjectAcl","s3:PutObjectLegalHold","s3:PutObjectRetention","s3:PutObjectTagging","s3:PutObjectVersionAcl","s3:PutObjectVersionTagging","s3:RestoreObject"],"Sid":"CTS3PV7"}]}
+== p-qsjzj34m
+{"Version":"2012-10-17","Statement":[{"Sid":"UsEast1Partitional","Effect":"Deny","NotAction":["a4b:*","access-analyzer:*","account-access:*","account:*","acm:*","artifact:*","aws-marketplace-management:*","aws-marketplace:*","aws-portal:*","bedrock-mantle:CallWithBearerToken","bedrock-mantle:CreateInference","bedrock-mantle:GetInference","bedrock-mantle:GetModel","bedrock-mantle:ListModels","bedrock:ApplyGuardrail","bedrock:CountTokens","bedrock:GetFoundationModel","bedrock:GetFoundationModelAvailability","bedrock:GetInferenceProfile","bedrock:InvokeModel","bedrock:InvokeModelWithResponseStream","bedrock:ListFoundationModels","bedrock:ListInferenceProfiles","billing:*","billingconductor:*","budgets:*","builderid:*","ce:*","chatbot:*","chime:*","cloudfront-keyvaluestore:*","cloudfront:*","cloudshell:*","cloudtrail:LookupEvents","cloudwatch:BatchGet*","cloudwatch:Describe*","cloudwatch:GenerateQuery","cloudwatch:Get*","cloudwatch:List*","compute-optimizer:*","config:*","consoleapp:*","consolidatedbilling:*","cost-optimization-hub:*","cur:*","datapipeline:GetAccountLimits","devicefarm:*","directconnect:*","ec2:DescribeRegions","ec2:DescribeTransitGateways","ec2:DescribeVpnGateways","ecr-public:*","finops-agent:*","fms:*","freetier:*","globalaccelerator:*","health:*","iam:*","identitystore-auth:*","identitystore:*","importexport:*","invoicing:*","iq:*","kms:*","license-manager:ListReceivedLicenses","lightsail:AttachCertificateToDistribution","lightsail:CreateCertificate","lightsail:CreateContactMethod","lightsail:CreateDistribution","lightsail:CreateDomain","lightsail:CreateDomainEntry","lightsail:DeleteAlarm","lightsail:DeleteCertificate","lightsail:DeleteContactMethod","lightsail:DeleteDistribution","lightsail:DeleteDomain","lightsail:DeleteDomainEntry","lightsail:DetachCertificateFromDistribution","lightsail:Get*","lightsail:IsVpcPeered","lightsail:PutAlarm","lightsail:ResetDistributionCache","lightsail:SendContactMethodVerification","lightsail:SetIpAddressType","lightsail:TagResource","lightsail:TestAlarm","lightsail:UntagResource","lightsail:UpdateDistribution","lightsail:UpdateDistributionBundle","lightsail:UpdateDomainEntry","logs:*","managedblockchain-query:*","managedblockchain:*","mapcredits:*","mobileanalytics:*","notifications-contacts:*","notifications:*","organizations:*","payments:*","pricing:*","pricingplanmanager:*","q:*","quicksight:DescribeAccountSubscription","resource-explorer-2:*","route53-recovery-cluster:*","route53:*","route53domains:*","route53globalresolver:*","s3:CreateMultiRegionAccessPoint","s3:DeleteMultiRegionAccessPoint","s3:DescribeMultiRegionAccessPointOperation","s3:GetAccountPublicAccessBlock","s3:GetBucketLocation","s3:GetBucketPolicyStatus","s3:GetBucketPublicAccessBlock","s3:GetMultiRegionAccessPoint","s3:GetMultiRegionAccessPointPolicy","s3:GetMultiRegionAccessPointPolicyStatus","s3:GetStorageLensConfiguration","s3:GetStorageLensDashboard","s3:ListAllMyBuckets","s3:ListMultiRegionAccessPoints","s3:ListStorageLensConfigurations","s3:PutAccountPublicAccessBlock","s3:PutMultiRegionAccessPointPolicy","savingsplans:*","servicequotas:*","shield:*","signin:*","sso-directory:*","sso-oauth:*","sso:*","sts:*","support-console:*","support:*","supportapp:*","supportplans:*","sustainability:*","tag:GetResources","tax:*","trustedadvisor:*","ts:*","user-subscriptions:CancelPurchaseSession","user-subscriptions:ConfirmPurchaseSession","user-subscriptions:CreatePurchaseSession","user-subscriptions:GetCurrentPlanDetails","user-subscriptions:GetOverageConfig","user-subscriptions:GetPurchaseSession","user-subscriptions:ListEntitlements","user-subscriptions:ListUsagesAndLimits","user-subscriptions:SetOverageConfig","uxc:*","vendor-insights:ListEntitledSecurityProfiles","waf-regional:*","waf:*","wafv2:*"],"Resource":"*","Condition":{"StringEquals":{"aws:RequestedRegion":"us-east-1"},"ArnNotLike":{"aws:PrincipalArn":["arn:aws:iam::*:role/AWSControlTower*","arn:aws:iam::*:role/aws-controltower-*","arn:aws:iam::*:role/stacksets-exec-*"]},"StringNotEquals":{"aws:PrincipalAccount":"166390307071"}}},{"Sid":"UsWest2Partitional","Effect":"Deny","NotAction":["activate:*","bedrock-mantle:CallWithBearerToken","bedrock-mantle:CreateInference","bedrock-mantle:GetInference","bedrock-mantle:GetModel","bedrock-mantle:ListModels","bedrock:ApplyGuardrail","bedrock:CountTokens","bedrock:GetFoundationModel","bedrock:GetFoundationModelAvailability","bedrock:GetInferenceProfile","bedrock:InvokeModel","bedrock:InvokeModelWithResponseStream","bedrock:ListFoundationModels","bedrock:ListInferenceProfiles","cloudshell:*","cloudtrail:LookupEvents","health:*","identitystore-auth:*","identitystore:*","kms:Decrypt","kms:DescribeKey","kms:ListAliases","networkmanager-chat:*","networkmanager:*","route53-recovery-cluster:*","route53-recovery-control-config:*","route53-recovery-readiness:*","servicequotas:*","sso-directory:*","sso-oauth:*","sso:*","support:*","trustedadvisor:*","uxc:*"],"Resource":"*","Condition":{"StringEquals":{"aws:RequestedRegion":"us-west-2"}}},{"Sid":"RegionFloor","Effect":"Deny","NotAction":["bedrock-mantle:CallWithBearerToken","bedrock-mantle:CreateInference","bedrock-mantle:GetInference","bedrock-mantle:GetModel","bedrock-mantle:ListModels","bedrock:ApplyGuardrail","bedrock:CountTokens","bedrock:GetFoundationModel","bedrock:GetFoundationModelAvailability","bedrock:GetInferenceProfile","bedrock:InvokeModel","bedrock:InvokeModelWithResponseStream","bedrock:ListFoundationModels","bedrock:ListInferenceProfiles"],"Resource":"*","Condition":{"StringNotEquals":{"aws:RequestedRegion":["unspecified","us-east-1","us-east-2","us-west-2"]}}}]}
+== p-ji1yu82l
+{"Version":"2012-10-17","Statement":[{"Sid":"BlockOrgEscape","Effect":"Deny","Action":["account:CloseAccount","organizations:AcceptHandshake","organizations:LeaveOrganization","sso:CreateInstance"],"Resource":"*"},{"Sid":"ProtectManagedRoles","Effect":"Deny","Action":["iam:AttachRolePolicy","iam:CreateRole","iam:DeleteRole","iam:DeleteRolePermissionsBoundary","iam:DeleteRolePolicy","iam:DetachRolePolicy","iam:PutRolePermissionsBoundary","iam:PutRolePolicy","iam:TagRole","iam:UntagRole","iam:UpdateAssumeRolePolicy","iam:UpdateRole"],"Resource":"arn:*:iam::*:role/managed/*","Condition":{"StringNotLike":{"aws:PrincipalArn":"arn:*:iam::*:role/managed/AWSManagedAccountManagementAccessRole"}}}]}
+
+
+aws sso-admin describe-instance --region us-east-1 --instance-arn arn:aws:sso:::instance/ssoins-72234ae56277ee60
+{
+    "InstanceArn": "arn:aws:sso:::instance/ssoins-72234ae56277ee60",
+    "IdentityStoreId": "14589468-9091-7078-c9cd-aa9a224904fa",
+    "IdentityStoreArn": "arn:aws:identitystore::463768556578:identitystore/14589468-9091-7078-c9cd-aa9a224904fa",
+    "OwnerAccountId": "463768556578",
+    "Name": "AWSMEP-Management-Team",
+    "CreatedDate": "2026-11-06T10:12:34.840000+00:00",
+    "Status": "ACTIVE",
+    "PrimaryRegion": "us-east-1",
+    "Regions": [
+        {
+            "RegionName": "us-east-1",
+            "Status": "ACTIVE",
+            "AddedDate": "2026-11-06T10:12:34.840000+00:00",
+            "IsPrimaryRegion": true
+        }
+    ],
+    "EncryptionConfigurationDetails": {
+        "KeyType": "AWS_OWNED_KMS_KEY",
+        "EncryptionStatus": "ENABLED"
+    },
+    "PermissionSetsEnabled": true
+}
