@@ -6,7 +6,7 @@ tier: integrate
 executor: mixed
 owner: Soma
 repo: planning
-status: in-progress
+status: done
 sow: D2
 due: 2026-11-17
 blocked_by: [DEP-06]
@@ -52,3 +52,4 @@ Out of scope: verifying the landing zone (F02-S06) and the Bedrock call itself (
 - 2026-11-22: rescoped after RAID I-11. Control Tower exists in `463768556578`. CapNexus role is in `166390307071`. DEP-02 removed from `blocked_by`, status set to ready. `organizations describe-organization` shows management account `463768556578` and feature set ALL.
 - 2026-11-22: in-progress. Built check-appendix-b.sh with tests (plan in specs/checker-scripts/F02-S01-preflight-and-service-availability.md). Evidence in evidence/F02/preflight/: caller identity, ppendix-b.md (4 of 13 answered), service-availability.md (eight services, two limited: RAID R-02, R-03). Open gates: Mitsui answers questions 4 to 11 and 13, Soma saves live get-caller-identity output and records design responses for R-02 and R-03.
 - 2026-11-30: POC account is `166390307071` (RAID D-15). Blank Canvas `108953016877` is not used.
+- 2026-12-04: done (approved in Studio)
