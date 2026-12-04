@@ -11,7 +11,7 @@ sow: D2
 due: 2026-11-19
 blocked_by: [DEP-07, DEP-05]
 depends_on_stories: [F03-S01, F03-S02, F03-S03, F03-S04]
-params: [vpc_cidr, onprem_cidrs, palo_alto_public_ip, palo_alto_routing_type, vpn_ike_version, vpn_ipsec_encryption, vpn_ipsec_integrity, vpn_dh_group, vpn_phase1_lifetime_s, vpn_phase2_lifetime_s]
+params: [vpc_cidr, onprem_cidrs, sql_server_cidrs, palo_alto_public_ip, palo_alto_routing_type, vpn_ike_version, vpn_ipsec_encryption, vpn_ipsec_integrity, vpn_dh_group, vpn_phase1_lifetime_s, vpn_phase2_lifetime_s]
 human_gates: [CapNexus confirms the InfoSec VPN conditions by email to Matt Schiefelbein before traffic opens, Matt Schiefelbein applies the configuration]
 ---
 
@@ -30,6 +30,12 @@ Task list Thu Nov 19 (Solution Architect creates the AWS side and sends the conf
 3. **Evidence Venkat collects.** The merged Infrastructure commit, POC account and region, the baseline KMS prerequisite check, the manual diff and deploy results, and the VPN resource IDs. Matt receives the Palo Alto configuration through his restricted OneDrive folder. The configuration file and pre-shared keys stay out of Git, evidence, chat, email and logs.
 4. **Spend-limit SCPs.** On December 2, Soma confirmed by email that four spend-limit SCPs are attached through the project spend limit: BudgetsSpendLimitDenyBedrockUsage, BudgetsSpendLimitDenyLambdaUsage, BudgetsSpendLimitDenyNewWorkloads and BudgetsSpendLimitDenySageMakerUsage. They may block deployment or testing. Before deployment, confirm with Mitsui whether they block the planned work. The proposed $2,000 spend limit is for Mitsui to confirm and manage.
 5. **Budget alerts.** Noah approved $1,000 per month for budget email alerts. Whether that value goes into the Infrastructure config PR is part of the scope question for Soma.
+
+## Decisions (2026-12-04)
+
+1. **Narrow DMS SQL egress to the SQL Server host.** Soma Muniyappa confirmed the decision in a direct Teams chat on 2026-12-04 at 12:09 PM (as displayed). His words: "yes narrow DMS SG egress" and "keep in mind not to shrink onprem-cidr." The DMS security group therefore allows outbound TCP 1433 only to `172.18.1.245/32`, not to the whole routed range `172.18.0.0/22`, and `onprem_cidrs` is not shrunk. The VPN still routes `172.18.0.0/22` (`onprem_cidrs`). The new parameter `sql_server_cidrs` carries the egress destination, and config validation requires each entry to lie entirely inside one `onprem_cidrs` entry. F03-S02 criterion 4 is amended to match. The 443 rules to the endpoint subnets are unchanged. This is consistent with the InfoSec Q3 condition above (firewall rule limited to the DMS subnet and TCP 1433 on 172.18.1.245).
+2. **Deployment hold stays.** The Poc-Kms and Poc-Network deployments remain on hold (since 2026-12-03). Nothing is deployed by this decision. The 2026-12-03 pre-deployment diff predates the change, so Venkat repeats the `cdk diff` from the merged commit before any deploy.
+3. **Implementation status.** Infrastructure PR #15 merged into `main` at `fac5846`. Offline validation passed before the final plan wording edit, including 61 Jest suites, 837 tests, and local `cdk synth`. The POC `cdk diff` from the merged commit is pending. Deployment remains on hold.
 
 ## Acceptance criteria
 
@@ -61,3 +67,4 @@ In `evidence/F03/deploy/`: the merged Infrastructure commit, POC account and reg
 - 2026-12-02: Soma approved a one-time manual deployment and testing before the pipeline path is used. F02-S09 was removed from depends_on_stories because the manual deployment does not need the pipeline; F02-S09 remains the ongoing deployment path. Story stays blocked on DEP-07 and DEP-05.
 - 2026-12-03: Infrastructure PR #13 merged at `d3fdae8`. Venkat ran the pre-deployment diff for Poc-Kms and Poc-Network. Soma put both deployments on hold to avoid idle charges while Mitsui confirms its readiness.
 - 2026-12-03: InfoSec approved the VPN (DEP-05 resolved, Q3 and Q4; Matt Schiefelbein and Noah Jackson, RAID D-17). Criterion 3 updated to the approval and the condition email; criterion 4 added for Mitsui's single IKE/IPsec values, which need an Infrastructure change to `vpn-config.ts`. Story stays blocked on DEP-07.
+- 2026-12-04: Soma's decision recorded (direct Teams chat, 12:09 PM): DMS SQL egress narrowed to `172.18.1.245/32` on TCP 1433 (`sql_server_cidrs`), VPN routing unchanged at `172.18.0.0/22`. Poc-Kms and Poc-Network deployments remain on hold.
