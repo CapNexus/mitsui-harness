@@ -101,9 +101,11 @@ def _git(*args: str, cwd: Optional[str] = None) -> Tuple[int, str]:
 def _changed_files(cwd: Optional[str] = None) -> List[str]:
     """Every path with uncommitted changes, from `git status` (never an agent's self-report).
     `-uall` lists files inside new directories instead of the directory."""
-    code, out = _git("status", "--porcelain", "-uall", cwd=cwd)
-    if code != 0:
+    cmd = ["git", "-C", cwd, "status", "--porcelain", "-uall"] if cwd else ["git", "status", "--porcelain", "-uall"]
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:      # not stripped: the first line starts with a significant space (" M path")
         return []
+    out = r.stdout
     files = []
     for line in out.splitlines():
         if not line.strip():
@@ -300,6 +302,29 @@ def _plan_path_line(spec: str) -> str:
     return lines[0] if lines else ""
 
 
+def settle_no_commit(pbc: PlanBuildContext, plan_path: str, reply: str) -> str:
+    """The `commit` agent made no commit although the review approved. This is legitimate when
+    the work was already merged earlier: the only change left is then the plan file itself.
+    The driver commits that plan file, or reports "already implemented" if nothing is left.
+    Any other uncommitted file means real work was not committed, which is still an error."""
+    code, top = _git("rev-parse", "--show-toplevel", cwd=pbc.repo_dir)
+    plan_abs = os.path.realpath(plan_path)
+    plan_rel = os.path.relpath(plan_abs, os.path.realpath(top)).replace(os.sep, "/") if code == 0 else None
+    changed = [f.replace("\\", "/") for f in _changed_files(pbc.repo_dir)]
+    others = [f for f in changed if f != plan_rel]
+    if others:
+        raise RuntimeError("commit: the agent made no commit but these files are uncommitted: "
+                           + ", ".join(others[:10]))
+    if plan_rel in changed:
+        c1, o1 = _git("add", "--", plan_rel, cwd=pbc.repo_dir)
+        c2, o2 = _git("commit", "-m", f"{pbc.issue_id}: record plan (work already implemented)",
+                      "--", plan_rel, cwd=pbc.repo_dir)
+        if c1 != 0 or c2 != 0:
+            raise RuntimeError(f"commit: could not commit the plan file: {(o1 + o2)[:300]}")
+        return f"already implemented at {pbc.base_ref[:10]}; committed the plan file only"
+    return f"skipped: already implemented, nothing left to commit (HEAD {pbc.head()[:10]})"
+
+
 def make_run_agent(pbc: PlanBuildContext) -> loop_driver.AgentRunner:
     def run_agent(step: dict, context: dict) -> str:
         name = step["name"]
@@ -368,6 +393,8 @@ def make_run_agent(pbc: PlanBuildContext) -> loop_driver.AgentRunner:
             reply = ask(plan_file_path=context["plan_file_path"],
                         scope="tests" if name == "commit_tests" else "full")
             after = pbc.head()
+            if after == before and name == "commit":
+                return settle_no_commit(pbc, context["plan_file_path"], reply)
             if after == before:
                 raise RuntimeError(f"{name}: the agent made no commit")
             if name == "commit_tests":
