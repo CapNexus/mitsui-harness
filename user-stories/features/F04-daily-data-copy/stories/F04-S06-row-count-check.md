@@ -48,3 +48,4 @@ PR with tests. In production, `wda_meta.load_runs` is the evidence for F04-S11 t
 
 - 2026-11-19: created
 - 2026-12-04: done (submodule faa020f, PR #11; sandbox validation and Soma decisions pending, see knowledge/F04-S06-pending-sandbox-validation.md)
+- 2026-12-04: On Dec 4, a sandbox INSERT into S3 Tables failed with enforced SSE-KMS query results and succeeded in the SSE-S3 control. S06 uses the same SSE-KMS setting. Verification of its load_runs write is pending Soma's workgroup decision.
