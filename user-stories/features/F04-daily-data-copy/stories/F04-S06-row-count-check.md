@@ -47,4 +47,4 @@ PR with tests. In production, `wda_meta.load_runs` is the evidence for F04-S11 t
 ## Status log
 
 - 2026-11-19: created
-- 2026-12-04: done (approved in Studio)
+- 2026-12-04: done (submodule faa020f, PR #11; sandbox validation and Soma decisions pending, see knowledge/F04-S06-pending-sandbox-validation.md)
