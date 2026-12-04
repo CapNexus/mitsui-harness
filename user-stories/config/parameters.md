@@ -20,9 +20,11 @@ Rules:
 | `budget_monthly_usd` | DEP-26 | `450` | set |
 | `repo_home_url` | DEP-25 | `https://MEPUSA.ghe.com/MEPUSA` | set |
 | `vpc_cidr` | DEP-07 | `10.201.0.0/23` | set |
-| `onprem_cidrs` | DEP-07 | `172.18.0.0/22` | set |
+| `onprem_cidrs` | DEP-07 | `172.18.0.0/22` (the range the VPN routes; not the DMS egress destination) | set |
 | `palo_alto_public_ip` | DEP-07 | `64.125.72.210` | set |
 | `palo_alto_routing_type` | DEP-07 | `static` | set |
+| `sql_server_cidrs` | DEP-07, DEP-08 | `172.18.1.245/32` (DMS security group egress destination; each entry must lie entirely inside one `onprem_cidrs` entry) | set |
+| `sql_server_ports` | DEP-07, DEP-08 | `1433` (TCP ports the DMS security group opens to `sql_server_cidrs`) | set |
 | `sql_server_endpoints` | DEP-07, DEP-08 | `172.18.1.245:1433` for MEPWELL, SDEDBPROD and MEPS_ARIES (one instance) | set |
 | `approved_table_list` | DEP-10 | `config/approved-tables.yaml` (Appendix E1), empty until signed | placeholder |
 | `sdedbprod_mode` | DEP-11 | `undecided` (`compress_state0` or `evw_views`) | placeholder |
@@ -83,6 +85,13 @@ Notes on values:
   chat), and TCP port 1433 (email, 2026-12-01). These are confirmed connection inputs.
   Whether 1433 is a fixed-port configuration, and whether the sources are reachable, have
   not been tested (F03-S06, F04-S09).
+- `sql_server_cidrs`, `sql_server_ports`: Soma's 2026-12-04 decision (recorded in F03-S05)
+  narrows DMS SQL egress to the SQL Server host `172.18.1.245/32` on TCP 1433. The VPN keeps
+  routing `onprem_cidrs` (`172.18.0.0/22`). Config validation requires a non-empty list of IPv4
+  CIDRs, each entirely inside one `onprem_cidrs` entry, and fails rather than falling back to
+  `onprem_cidrs`. The host and port are the same values as `sql_server_endpoints`. They are
+  kept separately because the security group needs CIDRs and ports, and a later endpoint change
+  must update both. Offline synth only so far: nothing is deployed and reachability is untested.
 
 ## Limits (Feature List Section 6)
 

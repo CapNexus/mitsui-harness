@@ -377,13 +377,14 @@ Each item states what Mitsui provides, why we need it, how it is done, how we us
 - **Why:** Overlapping ranges break routing. A small range keeps the exposed surface small.
 - **How:** Network team assigns the AWS CIDR and lists the on-prem prefixes.
 - **Done when:** Ranges recorded and approved.
+- **How we use it (2026-12-04):** The on-prem range (POC: `172.18.0.0/22`) is what the VPN routes. It is not what the AWS DMS security group opens. That group allows outbound TCP 1433 only to the SQL Server host (POC: `172.18.1.245/32`, parameter `sql_server_cidrs`), per Soma's decision.
 
 ### 3.3 Firewall rules to the SQL Servers
 
 - **Mitsui provides:** Firewall rules that allow the DMS subnet (the AWS CIDR, narrowed to the replication instance addresses once known) to reach each SQL Server on its TCP port (default 1433).
 - **Why:** AWS DMS connects over the VPN. If an instance uses a dynamic port or a named instance, DMS must know the actual port.
 - **How:** Provide the server IP, instance name and the fixed port for each of the three databases. Use a static port rather than dynamic ports with SQL Browser (UDP 1434). Allow only the DMS addresses. Block all other AWS-to-on-prem traffic.
-- **How we use it:** DMS source endpoints.
+- **How we use it:** DMS source endpoints. On the AWS side, the DMS security group allows outbound TCP 1433 only to the SQL Server host (POC: `172.18.1.245/32`), not to the whole routed range (decided 2026-12-04, F03-S05).
 - **Done when:** DMS "test connection" succeeds for all three endpoints.
 
 ### 3.4 DNS
